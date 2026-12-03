@@ -634,8 +634,7 @@ button.av:disabled { cursor: default; }
 .tipst td, .tipst th { padding: 8px 12px; font-size: 15px; }
 .ttl[title] { cursor: help; }
 /* Rollen im Spieler-Profil */
-.sp-grid.three { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); }
-@media (max-width: 1100px) { .sp-grid.three { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .sp-grid.three > :first-child { grid-column: 1 / -1; } }
+.sp-grid.three { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 @media (max-width: 640px) { .sp-grid.three { grid-template-columns: minmax(0, 1fr); } }
 .role-fav { font-size: 14px; color: var(--mute); margin: -2px 0 8px; }
 .role-fav b { color: var(--gold-hi); font-size: 16px; }
@@ -1297,6 +1296,78 @@ td.extra { background: rgba(229, 88, 95, .07); }
 .ar-dark { position: absolute; inset: -40px; background: radial-gradient(closest-side, rgba(0, 0, 0, 0), rgba(0, 0, 0, .85)); opacity: 0; transition: opacity .6s; pointer-events: none; z-index: 1; }
 .ar.fz-final .ar-dark { opacity: 1; }
 .ar-ko-sub { position: absolute; left: 50%; top: 64%; transform: translateX(-50%); z-index: 6; width: min(92%, 900px); font-family: var(--f-display); font-weight: 700; font-size: clamp(18px, 3vw, 34px); line-height: 1.2; color: #FFF2D0; text-align: center; text-shadow: 0 2px 12px #000; animation: fz-fade-up .5s ease both; }
+/* ---------- Best of 5 ---------- */
+.b5 { position: relative; width: 100%; height: min(88vh, 760px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; }
+.b5-hud { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 14px; align-items: start; }
+.b5-side { display: grid; gap: 6px; }
+.b5-side.r { text-align: right; }
+.b5-nm { display: flex; align-items: center; gap: 10px; font-family: var(--f-display); font-weight: 700; font-size: clamp(18px, 2.8vw, 32px); color: #FFF2D0; }
+.b5-side.r .b5-nm { justify-content: flex-end; }
+.b5-nm .av { width: clamp(34px, 4.5vw, 52px); height: clamp(34px, 4.5vw, 52px); font-size: 15px; border: 2px solid #E9DCC0; flex: none; }
+.b5-nm .mood { font-size: .7em; }
+.b5-side.r .fz-hpb { transform: scaleX(-1); }
+.b5-wins { display: flex; gap: 8px; }
+.b5-side.r .b5-wins { justify-content: flex-end; }
+.b5-wins i { width: clamp(20px, 2.6vw, 30px); aspect-ratio: 1; border-radius: 50%; border: 3px solid #E9DCC0; background: rgba(0, 0, 0, .5); box-shadow: inset 0 0 8px rgba(0, 0, 0, .8); display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 900; color: #3A2400; }
+.b5-wins i.on { background: radial-gradient(circle at 35% 30%, #FFF6C8, #F0C96A 45%, #A8720E); border-color: #fff; box-shadow: 0 0 18px rgba(255, 220, 120, .95); }
+.b5-wins i.pop { animation: b5-pop .6s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes b5-pop { from { transform: scale(3.2); } }
+.b5-mid { text-align: center; min-width: clamp(110px, 16vw, 200px); }
+.b5-mid small { display: block; font-family: var(--f-display); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); font-size: clamp(11px, 1.4vw, 14px); }
+.b5-score { font-family: "Bebas Neue", Impact, sans-serif; font-size: clamp(48px, 8vw, 96px); line-height: .95; color: #fff; text-shadow: 0 0 24px rgba(229, 88, 95, .8), 0 5px 0 #6E0E14; letter-spacing: .04em; }
+.b5-score.pop { animation: b5-pop .5s cubic-bezier(.2, 1.8, .4, 1); }
+.b5-game { font-family: "Bebas Neue", Impact, sans-serif; font-size: clamp(20px, 2.8vw, 30px); color: #FF8A90; letter-spacing: .08em; }
+.b5-floor { position: relative; display: flex; align-items: center; justify-content: space-around; min-height: 0; padding-top: 44px; }
+.b5-floor .ar-call { top: 55%; }
+.b5-floor .ff { width: clamp(110px, 22vh, 230px); }
+.b5-floor .ff.idle .ff-av { animation: b5-bob 1.6s ease-in-out infinite; }
+.b5-floor .ff.r.idle .ff-av { animation-delay: .8s; }
+@keyframes b5-bob { 50% { transform: translateY(-8px); } }
+.b5-floor .ff.sweat .ff-av { animation: b5-tremble .12s linear infinite; filter: saturate(.7) brightness(.9); }
+@keyframes b5-tremble { 25% { transform: translate(-2px, 1px); } 75% { transform: translate(2px, -1px); } }
+.b5-drop { position: absolute; z-index: 3; font-size: clamp(18px, 3vw, 30px); pointer-events: none; animation: b5-drop 1.3s ease-in infinite; }
+@keyframes b5-drop { 0% { transform: translateY(-10px) scale(.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(90px) scale(1); opacity: 0; } }
+.b5-floor .ff.fire .ff-av { box-shadow: 0 0 0 6px rgba(0, 0, 0, .5), 0 0 70px rgba(255, 150, 60, .9), 0 0 140px rgba(255, 80, 40, .5); }
+.b5-tag { position: absolute; left: 50%; top: 104%; transform: translateX(-50%); white-space: nowrap; font-family: var(--f-display); font-weight: 700; font-size: clamp(13px, 1.7vw, 17px); color: #FFE7A0; text-shadow: 0 2px 8px #000; }
+.b5-tag.bad { color: #9FD3FF; }
+.b5-ann { position: absolute; left: 50%; top: 0; transform: translateX(-50%); z-index: 5; width: min(96%, 900px); text-align: center; font-family: var(--f-display); font-weight: 700; font-size: clamp(17px, 2.6vw, 28px); color: #FFF2D0; text-shadow: 0 2px 12px #000; }
+.b5-ann.go { animation: fz-fade-up .45s ease both; }
+.b5-ann b { color: #FF8A90; }
+.b5-ctl { display: grid; gap: 10px; justify-items: center; padding-bottom: 54px; }
+.b5-q { font-family: var(--f-display); letter-spacing: .2em; text-transform: uppercase; font-size: clamp(13px, 1.8vw, 17px); color: var(--gold); text-align: center; }
+.b5-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(100%, 760px); }
+.b5-pick { appearance: none; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 64px; padding: 8px 16px; border-radius: 14px; border: 2px solid rgba(240, 201, 106, .6);
+  background: linear-gradient(180deg, rgba(40, 30, 10, .9), rgba(12, 10, 6, .9)); color: #FFF2D0; font: inherit; font-weight: 800; font-size: clamp(15px, 2.2vw, 20px); cursor: pointer; box-shadow: 0 6px 0 rgba(0, 0, 0, .5); }
+.b5-pick:hover { border-color: #FFE7A0; box-shadow: 0 6px 0 rgba(0, 0, 0, .5), 0 0 26px rgba(240, 201, 106, .45); }
+.b5-pick:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0, 0, 0, .5); }
+.b5-pick .av { width: 42px; height: 42px; font-size: 15px; flex: none; }
+.b5-pick:disabled { opacity: .45; cursor: default; }
+.b5-small { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.b5-small .btn { font-size: 13px; }
+.b5-log { font-size: 13px; color: var(--mute); text-align: center; }
+.finale.decider::after { content: ""; position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 160px rgba(229, 40, 50, .55); animation: b5-pulse 1s ease-in-out infinite; }
+@keyframes b5-pulse { 50% { box-shadow: inset 0 0 60px rgba(229, 40, 50, .25); } }
+.finale.b5mode .fn-ctrl { display: none; }
+@media (max-width: 640px) {
+  .b5-hud { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .b5-mid { grid-column: 1 / -1; grid-row: 1; } .b5-nm .mood { display: none; }
+  .b5-picks { grid-template-columns: 1fr; } .b5-pick { min-height: 54px; } .b5 { height: auto; min-height: 86vh; } .b5-floor { min-height: 34vh; }
+}
+/* ---------- Mitspieler ---------- */
+.duo-tbl { min-width: 640px; }
+.duo-tbl th[data-ds] { cursor: pointer; user-select: none; }
+.duo-tbl th.on { color: var(--gold-hi); }
+.duo-tbl th.on::after { content: " ▾"; }
+.duo-who { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.duo-who .av { width: 26px; height: 26px; font-size: 10px; }
+.duo-who .av + .av { margin-left: -12px; border: 2px solid var(--deep); }
+.duo-q { font-weight: 800; font-variant-numeric: tabular-nums; }
+.duo-q.hi { color: #9BE7BE; } .duo-q.lo { color: #FF8A90; }
+.duo-bar { display: inline-block; width: 70px; height: 8px; border-radius: 4px; background: rgba(229, 88, 95, .55); overflow: hidden; vertical-align: middle; margin-left: 8px; }
+.duo-bar i { display: block; height: 100%; background: #55C98F; }
+.mates { display: flex; flex-direction: column; gap: 5px; }
+.mates div { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; font-size: 14px; }
+.mates .av { width: 26px; height: 26px; font-size: 10px; }
+.mates small { color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-height: 820px) {
   .aw-hero { width: clamp(120px, 22vh, 200px); margin-top: clamp(40px, 8vh, 70px); }
   .aw-name { font-size: clamp(36px, 8vh, 72px); margin-top: 4px; }
@@ -1710,6 +1781,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
           <p class="warn" id="es-warn"></p>
         </div>
         <button class="btn danger" id="end-season-btn" type="button">Rangliste beenden</button>
+        <button class="btn primary" id="duel-resume" type="button" hidden>Zum Duell</button>
       </div>
       <p class="note" id="mode-note"></p>
     </div>
@@ -1739,6 +1811,8 @@ td.extra { background: rgba(229, 88, 95, .07); }
         <div class="panel duel-box"><div class="duel-pick"><select id="du-a" aria-label="Spieler 1"></select><span>gegen</span><select id="du-b" aria-label="Spieler 2"></select></div><div id="du-out"></div></div>
         <div class="sec-head"><h2>Spieler</h2><span class="note">Auf einen Namen tippen, dann klappt alles zu ihm auf</span></div>
         <div class="acc" id="st-acc"></div>
+        <div class="sec-head"><h2>Mitspieler · wer mit wem</h2><span class="note">Nur Spiele im selben Team · Überschrift antippen zum Sortieren</span></div>
+        <div class="tbl-wrap panel"><table class="duo-tbl"><thead><tr id="duo-head"><th scope="col">Duo</th><th scope="col" data-ds="n">Zusammen</th><th scope="col" data-ds="w">Gewonnen</th><th scope="col" data-ds="l">Verloren</th><th scope="col" data-ds="q">Quote</th></tr></thead><tbody id="duo-body"></tbody></table></div>
         <div class="sec-head"><h2>Beste und peinlichste Spiele</h2><span class="note">Die Top 5 aus einzelnen Spielen</span></div>
         <div class="tops" id="st-tops"></div>
         <div class="sec-head"><h2>Champions der Gruppe</h2><span class="note" id="st-ch-note"></span></div>
@@ -1897,7 +1971,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
     rot: 0, spinning: false, spinSegs: null, spinHistory: [],
     ending: false, endPick: [], sortKey: "pct", sortDir: -1, flash: "", superDone: [],
     games: BASE_GAMES, doppelt: false, seasons: [], superWho: [], superNames: [], superSince: "", rankView: "aktuell",
-    matches: {}, roundMatches: [], riotProxy: "", statSel: "", tipps: {}, strafen: [], spinner: "", spinnerSet: false
+    matches: {}, roundMatches: [], riotProxy: "", statSel: "", tipps: {}, strafen: [], spinner: "", spinnerSet: false, duell: null
   };
   var DB = null;
   var dirty = new Set();
@@ -2012,6 +2086,14 @@ td.extra { background: rgba(229, 88, 95, .07); }
       blitz: !!r.blitz, regel: r.regel ? String(r.regel) : "", spiele: toArr(r.spiele).map(String).filter(Boolean),
       tipps: normTipps(r.tipps), plc: normPlc(r.plc) };
   }
+  function normDuell(d) {
+    if (!d || !d.a || !d.b) return null;
+    return { a: String(d.a), b: String(d.b), wins: toArr(d.wins).map(String).filter(function (x) { return x === String(d.a) || x === String(d.b); }), at: String(d.at || ""), runs: Number(d.runs) || 0, maxM: Number(d.maxM) || 0 };
+  }
+  function persistDuell() {
+    if (S.mode === "local") lsSaveSoon();
+    else if (live()) { if (S.duell) DB.doc("rad/duell").set(Object.assign({}, S.duell)).catch(onWriteError); else DB.doc("rad/duell").delete().catch(onWriteError); }
+  }
   function normStrafe(x) {
     x = x || {};
     return { id: String(x.id || uid()), at: String(x.at || ""), who: String(x.who || ""), name: String(x.name || ""), opt: String(x.opt || ""), label: String(x.label || "").slice(0, 60) };
@@ -2109,7 +2191,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
   function lsBody() {
     return { players: S.players, wheel: S.wheel, rounds: S.rounds, superDone: S.superDone, games: S.games, doppelt: S.doppelt,
       seasons: S.seasons, superWho: S.superWho, superNames: S.superNames, superSince: S.superSince,
-      matches: S.matches, roundMatches: S.roundMatches, riotProxy: S.riotProxy, tipps: S.tipps, strafen: S.strafen };
+      matches: S.matches, roundMatches: S.roundMatches, riotProxy: S.riotProxy, tipps: S.tipps, strafen: S.strafen, duell: S.duell };
   }
   function live() { return S.mode === "db" && !S.test; }
   function lsSaveNow() {
@@ -2228,7 +2310,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
       superWho: strList(d.superWho), superNames: strList(d.superNames), superSince: String(d.superSince || ""),
       matches: (function () { var o = {}; if (d.matches && typeof d.matches === "object") Object.keys(d.matches).forEach(function (k) { o[k] = normMatch(d.matches[k], k); }); return o; })(),
       roundMatches: toArr(d.roundMatches).map(function (x) { return x ? String(x) : ""; }), riotProxy: String(d.riotProxy || ""), tipps: normTipps(d.tipps),
-      strafen: toArr(d.strafen).filter(Boolean).map(normStrafe)
+      strafen: toArr(d.strafen).filter(Boolean).map(normStrafe), duell: normDuell(d.duell)
     };
     return {
       players: DEFAULT_PLAYERS.map(function (n, i) { return { id: "p" + i, name: n, order: i, p: emptyP(), avatar: "" }; }),
@@ -2241,7 +2323,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
     S.players = d.players; S.wheel = d.wheel; S.rounds = d.rounds; S.superDone = d.superDone;
     S.games = d.games; S.doppelt = d.doppelt; S.seasons = d.seasons;
     S.superWho = d.superWho; S.superNames = d.superNames; S.superSince = d.superSince;
-    S.matches = d.matches || {}; S.roundMatches = d.roundMatches || []; S.riotProxy = d.riotProxy || ""; S.tipps = d.tipps || {}; S.strafen = d.strafen || [];
+    S.matches = d.matches || {}; S.roundMatches = d.roundMatches || []; S.riotProxy = d.riotProxy || ""; S.tipps = d.tipps || {}; S.strafen = d.strafen || []; S.duell = d.duell || null;
   }
   function startLocal() {
     S.mode = "local";
@@ -2394,6 +2476,13 @@ td.extra { background: rgba(229, 88, 95, .07); }
       snap.docs.forEach(function (d) { if (d.exists) { var x = normStrafe(d.data()); x.id = d.id; list.push(x); } });
       S.strafen = list.sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
       renderWheelPanel(); renderStrafen();
+    }), fail);
+
+    DB.doc("rad/duell").onSnapshot(guard("duell", function (snap) {
+      var d = snap.exists ? snap.data() : null;
+      S.duell = normDuell(d);
+      renderRanking();
+      if (B5.open) b5Sync();
     }), fail);
 
     DB.doc("rad/riot").onSnapshot(guard("riot", function (snap) {
@@ -5096,7 +5185,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
   }
   function pct(a, b) { return b ? Math.round(a / b * 100) + " %" : "–"; }
   function fx1(v) { return (Math.round(v * 10) / 10).toLocaleString("de-DE"); }
-  var ST_SORT = { k: "dmg", up: false }, ST_OPEN = {};
+  var ST_SORT = { k: "dmg", up: false }, ST_OPEN = {}, ST_DUO = null;
   function pctN(v) { return Math.round(v * 100) + "\u00a0%"; }
   function renderStats() {
     var body = $("#st-body");
@@ -5171,6 +5260,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
         tr.querySelector(".pname").textContent = r.p.name;
         body.appendChild(tr);
       });
+      ST_DUO = renderDuos(ms);
       renderPlayers(rows.concat(allRows.filter(function (r) { return !r.n; })), titles);
       renderDayShame(rows);
       renderDuel(rows);
@@ -5196,6 +5286,58 @@ td.extra { background: rgba(229, 88, 95, .07); }
     return Object.keys(cc).map(function (k) { return cc[k]; }).sort(function (a, b) { return b.n - a.n || b.dmg / b.n - a.dmg / a.n; });
   }
   var ST_CH_ALL = false;
+  /* Mitspieler: every pair of us in the same team */
+  function duoData(ms) {
+    var pairs = {}, per = {};
+    ms.forEach(function (m) {
+      var tm = ourTeam(m); if (tm === null) return;
+      var mine = m.p.filter(function (x) { return x.tm === tm && playerByRiot(x); });
+      var ids = [], seen = {};
+      mine.forEach(function (x) { var p = playerByRiot(x); if (!seen[p.id]) { seen[p.id] = 1; ids.push(p.id); } });
+      var won = mine.some(function (x) { return x.w; });
+      for (var i = 0; i < ids.length; i++) for (var j = i + 1; j < ids.length; j++) {
+        var k = [ids[i], ids[j]].sort().join("|"), o = pairs[k] || (pairs[k] = { a: k.split("|")[0], b: k.split("|")[1], n: 0, w: 0 });
+        o.n++; if (won) o.w++;
+        [[ids[i], ids[j]], [ids[j], ids[i]]].forEach(function (pq) {
+          var m2 = per[pq[0]] || (per[pq[0]] = {}), o2 = m2[pq[1]] || (m2[pq[1]] = { id: pq[1], n: 0, w: 0 });
+          o2.n++; if (won) o2.w++;
+        });
+      }
+    });
+    return { pairs: Object.keys(pairs).map(function (k) { var o = pairs[k]; o.l = o.n - o.w; o.q = o.n ? o.w / o.n : 0; return o; }), per: per };
+  }
+  var DUO_SORT = "n";
+  function renderDuos(ms) {
+    var dd = duoData(ms), body = $("#duo-body"); if (!body) return;
+    var key = DUO_SORT;
+    var list = dd.pairs.sort(function (x, y) { return (y[key] - x[key]) || (y.n - x.n) || (y.q - x.q); });
+    document.querySelectorAll("#duo-head th[data-ds]").forEach(function (th) { th.classList.toggle("on", th.dataset.ds === key); });
+    body.textContent = "";
+    var minQ = 4;
+    list.forEach(function (o) {
+      var tr = document.createElement("tr"), pa = S.players.filter(function (p) { return p.id === o.a; })[0], pb = S.players.filter(function (p) { return p.id === o.b; })[0];
+      if (!pa || !pb) return;
+      var cls = o.n >= minQ ? (o.q >= 0.55 ? "hi" : o.q <= 0.45 ? "lo" : "") : "";
+      tr.innerHTML = '<td><div class="duo-who"><span class="av"></span><span class="av"></span><span></span></div></td><td>' + o.n + "</td><td>" + o.w + "</td><td>" + o.l + '</td><td><span class="duo-q ' + cls + '">' + Math.round(o.q * 100) + ' %</span><span class="duo-bar"><i style="width:' + Math.round(o.q * 100) + '%"></i></span></td>';
+      var avs = tr.querySelectorAll(".av"); setAvatar(avs[0], pa); setAvatar(avs[1], pb);
+      tr.querySelector(".duo-who span:last-child").textContent = pa.name + " + " + pb.name;
+      body.appendChild(tr);
+    });
+    if (!list.length) body.innerHTML = '<tr><td colspan="5" class="st-empty">Noch keine Spiele, in denen zwei von euch im selben Team erkannt wurden.</td></tr>';
+    return dd;
+  }
+  function matesHTML(id, dd) {
+    var m = dd && dd.per[id]; if (!m) return "";
+    var list = Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.n - a.n || b.w / b.n - a.w / a.n; });
+    var withN = list.filter(function (x) { return x.n >= 4; });
+    var best = withN.slice().sort(function (a, b) { return b.w / b.n - a.w / a.n; })[0], worst = withN.slice().sort(function (a, b) { return a.w / a.n - b.w / b.n; })[0];
+    return '<div class="sp-box pad"><h3>Mitspieler · mit wem er spielt</h3>' +
+      (best && worst && best !== worst ? '<div class="role-fav">Mit <b>' + esc(playerName(best.id)) + "</b> gewinnt er am meisten (" + Math.round(best.w / best.n * 100) + " %), mit <b>" + esc(playerName(worst.id)) + "</b> am wenigsten (" + Math.round(worst.w / worst.n * 100) + " %).</div>" : "") +
+      '<div class="mates">' + list.map(function (x) {
+        var q = Math.round(x.w / x.n * 100), cls = x.n >= 4 ? (q >= 55 ? "hi" : q <= 45 ? "lo" : "") : "";
+        return '<div><span class="av" data-pid="' + esc(x.id) + '"></span><span>' + esc(playerName(x.id)) + "</span><small>" + x.n + " zusammen · " + x.w + " S / " + (x.n - x.w) + ' N</small><span class="duo-q ' + cls + '">' + q + " %</span></div>";
+      }).join("") + "</div></div>";
+  }
   function renderGroupChamps(cc) {
     var tb = $("#st-ch"), max = cc.length ? cc[0].n : 1, LIM = 15;
     tb.textContent = "";
@@ -5394,12 +5536,13 @@ td.extra { background: rgba(229, 88, 95, .07); }
         kpi("Champions", r.nc, r.nc === 1 ? "nur einer gespielt" : "verschiedene gespielt") +
         '<div class="sp-kpi"><div class="eyebrow">Bestes Spiel</div><div class="v sp-best"></div><div class="sub sp-best-s"></div></div>' +
       "</div>" +
-      '<div class="sp-grid three"><div class="sp-box pad"><h3>Formkurve · Schaden der letzten Spiele</h3>' + formSvg(r) + '<div class="form-leg">Grün = Sieg, rot = Niederlage, Zahl über dem Balken = Kills</div></div>' + rolesHTML(r) +
+      '<div class="sp-grid three"><div class="sp-box pad"><h3>Formkurve · Schaden der letzten Spiele</h3>' + formSvg(r) + '<div class="form-leg">Grün = Sieg, rot = Niederlage, Zahl über dem Balken = Kills</div></div>' + rolesHTML(r) + matesHTML(r.p.id, ST_DUO) +
       '<div class="sp-box pad"><h3>Platz im Team nach Schaden</h3><div class="pl-bars">' + r.plc.map(function (c, i) { return "<div><span>" + (i + 1) + '.</span><span><i style="width:' + Math.round(c / Math.max(1, Math.max.apply(null, r.plc)) * 100) + '%"></i></span><b>' + c + "×</b></div>"; }).join("") + "</div></div></div>" +
       '<div class="sp-grid' + (hasAug ? "" : " one") + '"><div class="sp-box"><h3>Champions · wie oft gespielt</h3><div class="tbl-wrap"><table><thead><tr><th>Champion</th><th>Gespielt</th><th>Ø Schaden</th><th>Ø K / T / A</th><th>KDA</th></tr></thead><tbody class="sp-ch"></tbody></table></div></div>' +
       (hasAug ? '<div class="sp-box"><h3>Augmentierungen</h3><ul class="aug-list sp-aug"></ul></div>' : "") + "</div>" +
       '<div class="sp-box"><h3>Letzte Spiele</h3><ul class="sp-games sp-gl"></ul></div>';
     box.innerHTML = h;
+    box.querySelectorAll(".mates .av[data-pid]").forEach(function (el) { var q = S.players.filter(function (x) { return x.id === el.dataset.pid; })[0]; if (q) setAvatar(el, q); });
     box.querySelector(".sp-rid").textContent = (r.p.riot || []).join(" · ");
     var bestG = r.g.slice().sort(function (a, b) { return b.x.dmg - a.x.dmg; })[0];
     if (bestG) { box.querySelector(".sp-best").textContent = fmtDmg(bestG.x.dmg); box.querySelector(".sp-best-s").textContent = champName(bestG.x.c) + " · " + fmtDate(new Date(bestG.m.at).toISOString()); }
@@ -5489,6 +5632,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
     renderStats();
   });
   $("#st-ch-more").addEventListener("click", function () { ST_CH_ALL = !ST_CH_ALL; renderStats(); });
+  $("#duo-head").addEventListener("click", function (e) { var th = e.target.closest("th[data-ds]"); if (!th) return; DUO_SORT = th.dataset.ds; renderStats(); });
   $("#st-range").addEventListener("click", function (e) { var b = e.target.closest("button[data-r]"); if (!b) return; ST_RANGE = b.dataset.r; renderStats(); });
   $("#du-a").addEventListener("change", function () { DUEL.a = this.value; if (DUEL.b === DUEL.a) DUEL.b = ""; renderStats(); });
   $("#du-b").addEventListener("change", function () { DUEL.b = this.value; if (DUEL.b === DUEL.a) DUEL.a = ""; renderStats(); });
@@ -6195,7 +6339,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
     var h = '<div class="race-h"><h2>Rennen um die Super-Mimik</h2><small>Wer 10 Mimiks in den wenigsten Runden schafft, muss sie machen · Doppelt zählt ×2</small></div>';
     if (rec !== null) {
       var ln = lead.map(function (x) { return x.p.name; }).join(" & ");
-      h += '<div class="race-verdict">' + (lead.length > 1 ? "Gleichstand: <b>" + esc(ln) + "</b> haben 10 Mimiks nach " + rec + " Runden · das entscheidet ein Duell." :
+      h += '<div class="race-verdict">' + (lead.length > 1 ? "Gleichstand: <b>" + esc(ln) + "</b> haben 10 Mimiks nach " + rec + " Runden · das entscheidet ein Best of 5." :
         "<b>" + esc(ln) + "</b> hat 10 Mimiks nach " + rec + " Runden" + (race.open ? " und ist gerade dran. Nur wer schneller ist, kann ihn noch ablösen." : " und ist sicher dran. Keiner kann ihn mehr unterbieten.")) + "</div>";
     } else h += '<div class="race-verdict">Noch hat keiner 10 Mimiks. Die Chance zeigt, wer im eigenen Tempo am schnellsten hinkommt.</div>';
     function row(x, cls, txt) {
@@ -6594,11 +6738,19 @@ td.extra { background: rgba(229, 88, 95, .07); }
 
     var es = $("#end-season"), t = seasonTop();
     es.hidden = best || !!past;
+    var duelOn = !!S.duell && !past && !best;
+    $("#duel-resume").hidden = !duelOn;
+    $("#end-season-btn").hidden = duelOn;
+    if (duelOn) {
+      var dsc = b5Score();
+      $("#duel-resume").textContent = "Zum Duell · " + playerName(S.duell.a) + " " + dsc.a + " : " + dsc.b + " " + playerName(S.duell.b);
+    }
     var locked = S.readOnly || S.mode === "init";
     $("#end-season-btn").disabled = locked || !cur.length || !t.top.length;
     $("#es-warn").textContent = !cur.length ? "Diese Rangliste hat noch keine Runde." : !t.top.length ? "Noch hat niemand eine Mimik – es gibt nichts zu entscheiden." :
       t.runs && t.race.open ? "Achtung: Noch nicht entschieden, es kann noch jemand schneller auf 10 kommen." : !t.runs ? "Noch hat keiner 10 Mimiks. Beendet ihr jetzt, macht sie wer die meisten Mimiks hat." : "";
     renderRace(best || !!past);
+    if (!past && !best && S.duell) $("#es-warn").textContent = "Das Super-Mimik-Duell läuft (Best of 5). Weiter geht's mit dem Knopf rechts.";
     renderRecords(vr, rows, best);
     renderFoes(vr);
     renderTipStats(vr, best);
@@ -6754,6 +6906,15 @@ td.extra { background: rgba(229, 88, 95, .07); }
     if (S.readOnly || !currentRounds().length) return;
     var t = seasonTop();
     if (!t.top.length) return;
+    if (t.top.length === 2) {
+      if (!S.duell || [S.duell.a, S.duell.b].sort().join() !== [t.top[0].p.id, t.top[1].p.id].sort().join()) {
+        S.duell = { a: t.top[0].p.id, b: t.top[1].p.id, wins: [], at: new Date().toISOString(), runs: t.runs || 0, maxM: t.maxM };
+        persistDuell();
+      }
+      var fd = finaleData(currentRounds(), [], S.seasons.length + 1, "season", [S.duell.a, S.duell.b]);
+      openFinale(fd, null);
+      return;
+    }
     if (t.top.length > 1) {
       openFight(t.top.map(function (a) { return a.p; }), {
         kicker: t.runs ? "Gleichstand: 10 Mimiks nach " + t.runs + " Runden" : "Gleichstand bei " + t.maxM + " Mimiks",
@@ -6765,10 +6926,10 @@ td.extra { background: rgba(229, 88, 95, .07); }
     }
     finalizeSeason([t.top[0].p.id], t.maxM, t.runs);
   }
-  function finalizeSeason(ids, maxM, runs) {
+  function finalizeSeason(ids, maxM, runs, skipFinale) {
     var cur = currentRounds();
     if (!cur.length) return;
-    var fin = finaleData(cur, ids, S.seasons.length + 1, "season");
+    var fin = skipFinale ? null : finaleData(cur, ids, S.seasons.length + 1, "season");
     var id = "s" + Date.now().toString(36) + uid().slice(0, 3), at = new Date().toISOString();
     var names = ids.map(playerName);
     cur.forEach(function (r) { r.saison = id; writeRound(r); });
@@ -6782,6 +6943,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
     showView("super");
     try { if (location.hash !== "#super") location.hash = "super"; } catch (e) {}
     var sub = runs ? "10 Mimiks in nur " + runs + " Runden · Rangliste " + S.seasons.length : maxM + " Mimiks in Rangliste " + S.seasons.length;
+    if (skipFinale) { openReveal(names, skipFinale, []); return; }
     openFinale(fin, function () { openReveal(names, sub, []); });
   }
 
@@ -6798,7 +6960,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
           '<circle cx="60" cy="114" r="6" fill="#E5585F"/><circle cx="100" cy="114" r="7" fill="#5FD0FF"/><circle cx="140" cy="114" r="6" fill="#55C98F"/>') + "</svg>";
   }
   /* everything the finale needs, computed from the rounds of the season (before they are archived) */
-  function finaleData(rounds, loserIds, no, mrange) {
+  function finaleData(rounds, loserIds, no, mrange, duelIds) {
     var rows = aggregate(rounds).filter(function (a) { return a.runden > 0; });
     var titles = shameTitles(rows, rounds, false, mrange);
     var fs = funStats(rounds);
@@ -6845,6 +7007,15 @@ td.extra { background: rgba(229, 88, 95, .07); }
       return { p: a.p, a: a, crown: crown, facts: pick, fav: m && m.fav ? m.fav : null, race: rc || null };
     });
     var losers = loserIds.slice();
+    if (duelIds) {
+      var pa = players.filter(function (x) { return x.p.id === duelIds[0]; })[0], pb = players.filter(function (x) { return x.p.id === duelIds[1]; })[0];
+      var rest = players.filter(function (x) { return x !== pa && x !== pb; }).sort(function (x, y) { return x.a.mimiks - y.a.mimiks || (y.a.pct || 0) - (x.a.pct || 0); });
+      var sp0 = rounds.reduce(function (n, r) { return n + r.entries.reduce(function (m2, e) { return Math.max(m2, e.spiele); }, 0); }, 0);
+      var sw0 = seasonWindow(0);
+      return { no: no, runden: rounds.length, spiele: sp0, mimiks: rows.reduce(function (n, a) { return n + a.mimiks; }, 0), matches: md.length ? statMatches(mrange).length : 0,
+        strafen: S.strafen.filter(function (x) { var t2 = Date.parse(x.at); return t2 >= sw0[0] && t2 < sw0[1]; }).length,
+        award: rest, rival: pa, loser: pb, loserIds: [], record: race.record, duel: true };
+    }
     var others = players.filter(function (x) { return losers.indexOf(x.p.id) < 0; });
     /* the second finalist: whoever came closest to taking it over */
     var rival = others.slice().sort(function (x, y) {
@@ -6923,7 +7094,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
   }
   function finVersus(done) {
     var d = FIN.data, st = $("#fn-stage");
-    var pair = rand01() < 0.5 ? [d.rival, d.loser] : [d.loser, d.rival];
+    var pair = d.duel ? [d.rival, d.loser] : rand01() < 0.5 ? [d.rival, d.loser] : [d.loser, d.rival];
     FIN.sides = pair;
     function side(x, cls) {
       return '<div class="fz-side ' + cls + '">' + heroHTML(x) + '<div class="aw-name">' + esc(x.p.name) + '</div><div><span class="aw-ttl ' + esc(x.crown.cls) + '">' + esc(x.crown.label) + '</span></div><div class="aw-facts">' +
@@ -6931,7 +7102,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
     }
     $("#finale").classList.add("red");
     st.innerHTML = '<div class="fz-vs">' + side(pair[0], "l") + '<div class="fz-mid">VS</div>' + side(pair[1], "r") +
-      '<div class="fz-cap">Die letzten zwei · nur einer kommt davon</div></div>';
+      '<div class="fz-cap">' + (d.duel ? "Gleichstand · Best of 5 entscheidet · wer 3 Spiele gewinnt, kommt davon" : "Die letzten zwei · nur einer kommt davon") + '</div></div>';
     st.querySelectorAll(".aw-av").forEach(function (el, k) { setAvatar(el, pair[k].p); });
     Sound.whoosh(1.6);
     finT(700, function () { Sound.ko(); finShake(); EPIC.zap("#FF8A90"); var c = EPIC.centerOf(st.querySelector(".fz-mid")); EPIC.bolt(c.x, c.y, { count: 3, width: 5, color: "#FFD0D2" }); EPIC.shock(c.x, c.y, { color: "rgba(255, 210, 210, .95)", glow: "rgba(229, 88, 95, .85)", dur: 1.4 }); });
@@ -7057,7 +7228,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
     FIN.data = data; FIN.onEnd = onEnd; FIN.idx = -1; FIN.sides = null;
     var steps = [finIntro];
     data.award.forEach(function (x, i) { steps.push(finAward(x, i, data.award.length)); });
-    if (data.rival && data.loser) { steps.push(finVersus); steps.push(finFight); }
+    if (data.rival && data.loser) { steps.push(finVersus); steps.push(data.duel ? finBo5 : finFight); }
     FIN.steps = steps;
     ov.hidden = false; ov.className = "finale";
     document.body.classList.add("noscroll");
@@ -7078,6 +7249,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
   }
   function endFinale() {
     finClear();
+    B5.open = false;
     var ov = $("#finale");
     if (ov.hidden) return;
     ov.hidden = true; ov.className = "finale";
@@ -7086,7 +7258,217 @@ td.extra { background: rgba(229, 88, 95, .07); }
     if (cb) cb(); else document.body.classList.remove("noscroll");
   }
   $("#fn-next").addEventListener("click", finNext);
-  $("#fn-skip").addEventListener("click", endFinale);
+  $("#fn-skip").addEventListener("click", function () {
+    /* in a duel season "Zum Ergebnis" jumps straight into the Best of 5 */
+    if (FIN.data && FIN.data.duel) { var k = FIN.steps.indexOf(finBo5); if (k > FIN.idx) { FIN.idx = k - 1; finNext(); return; } }
+    endFinale();
+  });
+
+  /* ---------- Best of 5 um die Super-Mimik: nach jedem echten Spiel den Gewinner antippen ---------- */
+  var B5 = { open: false, shown: 0, busy: false, hp: {} };
+  function b5Pl(id) { var d = FIN.data; return d.rival.p.id === id ? d.rival : d.loser; }
+  function b5Score() {
+    var d = S.duell, sa = 0, sb = 0;
+    if (d) d.wins.forEach(function (w) { if (w === d.a) sa++; else sb++; });
+    return { a: sa, b: sb };
+  }
+  function finBo5() {
+    var d = FIN.data, st = $("#fn-stage"), A = d.rival, Bp = d.loser;
+    B5.open = true; B5.shown = S.duell ? S.duell.wins.length : 0; B5.busy = false; B5.watch = null;
+    $("#finale").classList.add("b5mode", "red");
+    function side(x, cls) {
+      return '<div class="b5-side ' + cls + '"><div class="b5-nm">' + (cls === "l" ? '<span class="av" data-pid="' + esc(x.p.id) + '"></span><span>' + esc(x.p.name) + '</span><span class="mood"></span>' : '<span class="mood"></span><span>' + esc(x.p.name) + '</span><span class="av" data-pid="' + esc(x.p.id) + '"></span>') + "</div>" +
+        '<div class="fz-hpb" data-pid="' + esc(x.p.id) + '"><i class="fz-lag"></i><i class="fz-cur"></i></div><div class="b5-wins" data-pid="' + esc(x.p.id) + '"><i></i><i></i><i></i></div></div>';
+    }
+    function fighter(x, cls) {
+      return '<div class="ff ' + cls + ' idle" data-pid="' + esc(x.p.id) + '"><div class="ff-av"></div>' + (x.fav ? '<img class="ff-ch" alt="" src="' + esc(champIcon(x.fav.ci, x.fav.c)) + '">' : "") + '<div class="b5-tag"></div></div>';
+    }
+    function pick(x) { return '<button type="button" class="b5-pick" data-pid="' + esc(x.p.id) + '"><span class="av" data-pid="' + esc(x.p.id) + '"></span><span>' + esc(x.p.name) + " hat gewonnen</span></button>"; }
+    st.innerHTML = '<div class="b5"><div class="b5-hud">' + side(A, "l") + '<div class="b5-mid"><small>Best of 5</small><div class="b5-score" id="b5-score">0 : 0</div><div class="b5-game" id="b5-game">Spiel 1</div></div>' + side(Bp, "r") + "</div>" +
+      '<div class="b5-floor"><div class="b5-ann" id="b5-ann"></div>' + fighter(A, "l") + fighter(Bp, "r") + '<div class="ar-call" id="ar-call"></div></div>' +
+      '<div class="b5-ctl"><div class="b5-q" id="b5-q"></div><div class="b5-picks">' + pick(A) + pick(Bp) + '</div><div class="b5-small"><button type="button" class="btn ghost" id="b5-undo">Letztes Spiel rückgängig</button><button type="button" class="btn ghost" id="b5-pause">Pause · später weiter</button><button type="button" class="btn ghost" id="b5-stop">Duell abbrechen</button></div><div class="b5-log" id="b5-log"></div></div></div>';
+    st.querySelectorAll(".av[data-pid]").forEach(function (el) { setAvatar(el, b5Pl(el.dataset.pid).p); });
+    st.querySelectorAll(".ff").forEach(function (el) { setAvatar(el.querySelector(".ff-av"), b5Pl(el.dataset.pid).p); });
+    B5.hp = {}; B5.hp[A.p.id] = 100; B5.hp[Bp.p.id] = 100;
+    b5Hp(A); b5Hp(Bp);
+    b5Render(false);
+    var sc = b5Score();
+    if (!sc.a && !sc.b) {
+      finT(300, function () { b5Call("Best of 5", "Wer zuerst 3 Spiele gewinnt, kommt davon"); Sound.epicHit(48); finShake(); EPIC.zap("#FFD0D2"); });
+      finT(1900, function () { b5Call("Spiel 1"); Sound.stamp(); });
+      finT(3000, function () { b5Call("Fight!"); Sound.hit(1.1); finShake(); var c = { x: innerWidth / 2, y: innerHeight * 0.45 }; EPIC.shock(c.x, c.y, { color: "rgba(255, 255, 255, .95)", glow: "rgba(229, 88, 95, .7)" }); });
+    } else finT(300, function () { b5Call("Weiter geht's", sc.a + " : " + sc.b); Sound.stamp(); });
+  }
+  function b5Call(txt, small, stay) {
+    var c = $("#ar-call"); if (!c) return;
+    c.className = "ar-call"; c.innerHTML = esc(txt) + (small ? "<small>" + esc(small) + "</small>" : ""); void c.offsetWidth; c.classList.add(stay ? "stay" : "go");
+  }
+  function b5Hp(x) {
+    var st = $("#fn-stage"), v = Math.max(0, B5.hp[x.p.id]);
+    var b = st.querySelector('.fz-hpb[data-pid="' + CSS.escape(x.p.id) + '"]'); if (!b) return;
+    b.querySelector(".fz-cur").style.width = v + "%"; b.querySelector(".fz-lag").style.width = v + "%";
+    b.classList.toggle("fz-low", v <= 25);
+  }
+  /* score, round markers, moods, question; anim = the newest result was just added */
+  function b5Render(anim) {
+    var st = $("#fn-stage"), d = FIN.data, du = S.duell; if (!du || !st.querySelector(".b5")) return;
+    var sc = b5Score(), A = d.rival, Bp = d.loser, wa = sc.a, wb = sc.b, done = wa >= 3 || wb >= 3;
+    var score = $("#b5-score"); score.textContent = wa + " : " + wb;
+    if (anim) { score.classList.remove("pop"); void score.offsetWidth; score.classList.add("pop"); }
+    [[A, wa], [Bp, wb]].forEach(function (pr, k) {
+      var box = st.querySelector('.b5-wins[data-pid="' + CSS.escape(pr[0].p.id) + '"]');
+      box.querySelectorAll("i").forEach(function (iEl, i) {
+        var was = iEl.classList.contains("on");
+        iEl.classList.toggle("on", i < pr[1]); iEl.textContent = i < pr[1] ? "V" : "";
+        if (anim && !was && i < pr[1]) { iEl.classList.remove("pop"); void iEl.offsetWidth; iEl.classList.add("pop"); var c = EPIC.centerOf(iEl); EPIC.shock(c.x, c.y, { color: "rgba(255, 240, 190, .95)", glow: "rgba(240, 201, 106, .9)", single: true, dur: .8 }); }
+      });
+    });
+    var game = du.wins.length + 1;
+    $("#b5-game").textContent = done ? "Entschieden" : wa === 2 && wb === 2 ? "Entscheidungsspiel" : "Spiel " + game;
+    $("#finale").classList.toggle("decider", wa === 2 && wb === 2 && !done);
+    /* moods: whoever is down 0:2 sweats, a 2:0 leader is on fire */
+    [[A, wa, wb], [Bp, wb, wa]].forEach(function (pr) {
+      var f = st.querySelector('.ff[data-pid="' + CSS.escape(pr[0].p.id) + '"]'), mood = st.querySelector('.b5-side .b5-nm .av[data-pid="' + CSS.escape(pr[0].p.id) + '"]').parentNode.querySelector(".mood");
+      var sweat = pr[2] - pr[1] >= 2 || (pr[2] === 2 && pr[1] < 2 && game > 3);
+      var fire = pr[1] - pr[2] >= 2;
+      f.classList.toggle("sweat", sweat && !done); f.classList.toggle("fire", fire && !done);
+      f.querySelectorAll(".b5-drop").forEach(function (x) { x.remove(); });
+      if (sweat && !done) [0, 1, 2].forEach(function (k) { var dr = document.createElement("span"); dr.className = "b5-drop"; dr.textContent = "💦"; dr.style.left = (8 + k * 34) + "%"; dr.style.top = (-6 + k * 10) + "%"; dr.style.animationDelay = (k * 0.4) + "s"; f.appendChild(dr); });
+      var tag = f.querySelector(".b5-tag");
+      tag.className = "b5-tag" + (sweat ? " bad" : "");
+      tag.textContent = done ? "" : sweat ? "schwitzt 💦" : pr[1] === 2 && pr[2] < 2 ? "Matchball 🔥" : pr[1] === 2 && pr[2] === 2 ? "alles oder nichts" : fire ? "on fire 🔥" : pr[1] > pr[2] ? "führt" : "";
+      mood.textContent = sweat ? "😰" : fire ? "😎" : "";
+    });
+    $("#b5-q").textContent = done ? "" : wa === 2 && wb === 2 ? "Entscheidungsspiel · wer hat Spiel 5 gewonnen?" : "Spiel " + game + " läuft · wer hat gewonnen?";
+    st.querySelectorAll(".b5-pick").forEach(function (b) { b.disabled = done || B5.busy || S.readOnly; });
+    $("#b5-undo").disabled = !du.wins.length || B5.busy || S.readOnly;
+    $("#b5-log").textContent = du.wins.length ? du.wins.map(function (w, i) { return "Spiel " + (i + 1) + ": " + playerName(w); }).join(" · ") : "Nach jedem echten Spiel hier antippen, wer gewonnen hat.";
+  }
+  /* what the announcer says after a game */
+  function b5Say(winId) {
+    var d = S.duell, sc = b5Score(), W = b5Pl(winId), L = b5Pl(winId === d.a ? d.b : d.a);
+    var w = winId === d.a ? sc.a : sc.b, l = winId === d.a ? sc.b : sc.a;
+    var prevW = d.wins.slice(0, -1).filter(function (x) { return x === winId; }).length, prevL = d.wins.length - 1 - prevW;
+    if (w === 3) return l === 0 ? "<b>Zu Null!</b> " + esc(W.p.name) + " zerlegt " + esc(L.p.name) + " 3:0." : l === 2 ? (prevW === 0 && prevL === 2 ? "<b>Reverse Sweep!!!</b> Von 0:2 auf 3:2. " : "<b>Haarscharf!</b> ") + esc(W.p.name) + " gewinnt 3:2." : esc(W.p.name) + " gewinnt das Duell 3:" + l + ".";
+    if (w === 1 && l === 0) return esc(W.p.name) + " geht in Führung!";
+    if (w === l) return w === 2 ? "<b>2:2 · Entscheidungsspiel!</b> Jetzt geht's um alles." : "Ausgleich! Alles wieder offen.";
+    if (w === 2 && l === 0) return esc(W.p.name) + " führt 2:0 · <b>" + esc(L.p.name) + " fängt an zu schwitzen 💦</b>";
+    if (w === 2 && l === 1) return "<b>Matchball " + esc(W.p.name) + "!</b> Noch ein Sieg.";
+    if (w === 1 && l === 2) return esc(W.p.name) + " lebt noch! <b>Anschluss!</b> " + esc(L.p.name) + " wird nervös.";
+    return esc(W.p.name) + " gewinnt Spiel " + d.wins.length + ".";
+  }
+  /* a short scripted exchange that ends with the game winner knocking the other one down */
+  function b5Animate(winId, final, done) {
+    var st = $("#fn-stage"), d = S.duell, W = b5Pl(winId), L = b5Pl(winId === d.a ? d.b : d.a);
+    var fW = st.querySelector('.ff[data-pid="' + CSS.escape(W.p.id) + '"]'), fL = st.querySelector('.ff[data-pid="' + CSS.escape(L.p.id) + '"]');
+    B5.hp[W.p.id] = 100; B5.hp[L.p.id] = 100; b5Hp(W); b5Hp(L);
+    fW.classList.remove("idle"); fL.classList.remove("idle");
+    function r(a, b) { return a + Math.floor(rand01() * (b - a + 1)); }
+    var wEnd = r(8, 30), toW = [r(20, 30), 0], toL = [r(22, 30), r(26, 34)];
+    toW[1] = 100 - wEnd - toW[0];
+    var seq = [[L, W, toW[0], "hit"], [W, L, toL[0], "hit"], [L, W, toW[1], "crit"], [W, L, toL[1], "crit"], [W, L, 100 - toL[0] - toL[1], "final"]];
+    if (!FIN.music) FIN.music = Sound.fightLoop();
+    seq.forEach(function (m, i) {
+      finT(250 + i * 900, function () {
+        var a = m[0] === W ? fW : fL, dEl = m[1] === W ? fW : fL;
+        var ra = a.getBoundingClientRect(), rd = dEl.getBoundingClientRect(), dx = (rd.left - ra.left) * 0.55;
+        Sound.whoosh(m[3] === "hit" ? 1 : 1.6);
+        if (a.animate && !reduceMotion) a.animate([{ transform: "none" }, { transform: "translateX(" + dx + "px) scale(1.12) rotate(" + (dx > 0 ? 8 : -8) + "deg)", offset: 0.5 }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.3,.7,.3,1)" });
+        finT(260, function () {
+          B5.hp[m[1].p.id] -= m[2]; b5Hp(m[1]);
+          dEl.classList.add("hurt"); setTimeout(function () { dEl.classList.remove("hurt"); }, 160);
+          var n = document.createElement("div"); n.className = "fz-dmg" + (m[3] !== "hit" ? " crit" : ""); n.textContent = "-" + m[2]; dEl.appendChild(n); setTimeout(function () { n.remove(); }, 1200);
+          var c = EPIC.centerOf(dEl);
+          if (m[3] === "hit") { Sound.hit(1); EPIC.shock(c.x, c.y, { color: "rgba(255, 240, 210, .9)", glow: "rgba(240, 201, 106, .6)", single: true, dur: .7 }); }
+          else { Sound.epicHit(m[3] === "final" ? 38 : 44); EPIC.zap(m[3] === "final" ? "#FFFFFF" : "#FFE0D0"); EPIC.shock(c.x, c.y, { color: "rgba(255, 230, 200, .95)", glow: "rgba(229, 88, 95, .85)" }); finShake(); }
+          if (m[3] === "final") {
+            if (FIN.music) { FIN.music.stop(); FIN.music = null; }
+            Sound.ko();
+            if (final) {
+              var fl = $("#flashfx"); fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
+              EPIC.bolt(c.x, c.y, { count: 4, width: 6 });
+              var away = rd.left > ra.left ? 1 : -1;
+              if (dEl.animate && !reduceMotion) dEl.animate([{ transform: "none", opacity: 1 }, { transform: "translate(" + (away * 30) + "vw, -32vh) rotate(" + (away * 540) + "deg) scale(.8)", opacity: 1, offset: .55 }, { transform: "translate(" + (away * 46) + "vw, 30vh) rotate(" + (away * 900) + "deg) scale(.5)", opacity: 0 }], { duration: 1500, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" });
+              [0, 200, 420].forEach(function (ms, k) { setTimeout(function () { FX.spark(c.x + (k - 1) * 120, c.y - 60 + k * 30); }, ms); });
+              finT(500, function () { b5Call("K.O.", null, true); finShake(); });
+            } else {
+              if (dEl.animate && !reduceMotion) dEl.animate([{ transform: "none" }, { transform: "translateY(26px) rotate(" + (rd.left > ra.left ? 24 : -24) + "deg) scale(.92)" }, { transform: "none" }], { duration: 900, easing: "ease-out" });
+              finT(300, function () { b5Call("Spiel " + d.wins.length, W.p.name + " gewinnt"); });
+            }
+          }
+        });
+      });
+    });
+    finT(250 + seq.length * 900 + (final ? 1400 : 700), function () { fW.classList.add("idle"); if (!final) fL.classList.add("idle"); B5.hp[W.p.id] = 100; B5.hp[L.p.id] = 100; if (!final) { b5Hp(W); b5Hp(L); } done(); });
+  }
+  /* a new result: animate it, then announce; three wins end the duel */
+  function b5Result(local) {
+    var d = S.duell, n = d.wins.length;
+    if (n <= B5.shown) { B5.shown = n; b5Render(false); return; }
+    B5.shown = n; B5.busy = true;
+    var winId = d.wins[n - 1], sc = b5Score(), final = sc.a >= 3 || sc.b >= 3;
+    b5Render(false);
+    var ann = $("#b5-ann"); ann.innerHTML = ""; ann.className = "b5-ann";
+    b5Animate(winId, final, function () {
+      B5.busy = false;
+      b5Render(true);
+      Sound.stamp();
+      var a2 = $("#b5-ann"); a2.innerHTML = b5Say(winId); a2.className = "b5-ann"; void a2.offsetWidth; a2.classList.add("go");
+      var sc2 = b5Score();
+      if (sc2.a === 2 && sc2.b === 2) { finT(400, function () { b5Call("Entscheidungsspiel", "Alles oder Super-Mimik"); Sound.thunder(); EPIC.zap("#FF8A90"); finShake(); }); }
+      else if (!final && (sc2.a === 2 || sc2.b === 2) && Math.abs(sc2.a - sc2.b) >= 1) finT(300, function () { b5Call("Matchball"); Sound.epicHit(50); });
+      if (final && local) finT(3200, b5Finish);
+      else if (final) {
+        /* only the phone that entered the last win closes the season; here we just wait for it */
+        var lo = sc2.a >= 3 ? d.b : d.a;
+        B5.watch = { id: lo, sub: "Best of 5 verloren · " + Math.max(sc2.a, sc2.b) + ":" + Math.min(sc2.a, sc2.b) + " gegen " + playerName(lo === d.a ? d.b : d.a) };
+        $("#b5-q").textContent = "Gleich geht's weiter …";
+      }
+    });
+  }
+  function b5Sync() {
+    if (!S.duell) {
+      if (B5.open && !S.test) { var w = B5.watch; B5.watch = null; FIN.onEnd = null; endFinale(); if (w) openReveal([playerName(w.id)], w.sub, []); }
+      return;
+    }
+    if (B5.busy) return;
+    if (S.duell.wins.length < B5.shown) { B5.shown = S.duell.wins.length; b5Render(false); return; }
+    b5Result(false);
+  }
+  function b5Finish() {
+    var d = S.duell; if (!d) return;
+    var sc = b5Score(), loser = sc.a >= 3 ? d.b : d.a, winner = loser === d.a ? d.b : d.a;
+    var sub = "Best of 5 verloren · " + Math.max(sc.a, sc.b) + ":" + Math.min(sc.a, sc.b) + " gegen " + playerName(winner) + (d.runs ? " · Gleichstand bei 10 Mimiks nach " + d.runs + " Runden" : "");
+    B5.open = false;
+    FIN.onEnd = null; endFinale();
+    if (S.test) { openReveal([playerName(loser)], sub + " · Vorschau im Testmodus", []); return; }
+    var la = aggregate(currentRounds()).filter(function (a) { return a.p.id === loser; })[0];
+    var maxM = la ? la.mimiks : d.maxM, runs = d.runs;
+    S.duell = null; persistDuell();
+    finalizeSeason([loser], maxM, runs, sub);
+  }
+  $("#fn-stage").addEventListener("click", function (e) {
+    if (!B5.open) return;
+    var b = e.target.closest(".b5-pick[data-pid]");
+    if (b && !b.disabled && S.duell && !B5.busy) {
+      var sc = b5Score(); if (sc.a >= 3 || sc.b >= 3) return;
+      S.duell.wins.push(b.dataset.pid); persistDuell(); b5Result(true); return;
+    }
+    var u = e.target.closest("#b5-undo");
+    if (u && !u.disabled) { arm(u, "Wirklich rückgängig?", function () { S.duell.wins.pop(); persistDuell(); B5.shown = S.duell.wins.length; b5Render(false); $("#b5-ann").innerHTML = "Letztes Spiel wurde zurückgenommen."; }); return; }
+    if (e.target.closest("#b5-pause")) { endFinale(); return; }
+    var x = e.target.closest("#b5-stop");
+    if (x) arm(x, "Wirklich abbrechen?", function () { S.duell = null; persistDuell(); endFinale(); });
+  });
+  /* coming back later: straight into the running duel */
+  function resumeDuel() {
+    var d = S.duell; if (!d) return;
+    var fd = finaleData(currentRounds(), [], S.seasons.length + 1, "season", [d.a, d.b]);
+    if (!fd.rival || !fd.loser) return;
+    openFinale(fd, null);
+    var k = FIN.steps.indexOf(finBo5); FIN.idx = k - 1; finNext();
+  }
+  $("#duel-resume").addEventListener("click", resumeDuel);
   /* the finale of a closed season, again */
   function replayFinale(no) {
     var x = seasonList()[no - 1]; if (!x) return;
@@ -7302,7 +7684,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
   function dataCopy() {
     return JSON.parse(JSON.stringify({ players: S.players, wheel: S.wheel, rounds: S.rounds, superDone: S.superDone, games: S.games,
       seasons: S.seasons, superWho: S.superWho, superNames: S.superNames, superSince: S.superSince,
-      matches: S.matches, roundMatches: S.roundMatches, riotProxy: S.riotProxy, tipps: S.tipps, strafen: S.strafen }));
+      matches: S.matches, roundMatches: S.roundMatches, riotProxy: S.riotProxy, tipps: S.tipps, strafen: S.strafen, duell: S.duell }));
   }
   function renderTestUI() {
     var on = !!S.test;
@@ -7335,7 +7717,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
     S.players = b.players; S.wheel = b.wheel; S.rounds = b.rounds; S.superDone = b.superDone; S.games = b.games;
     S.seasons = b.seasons; S.superWho = b.superWho; S.superNames = b.superNames; S.superSince = b.superSince;
     S.matches = b.matches; S.roundMatches = b.roundMatches; S.riotProxy = b.riotProxy; GL.state = {};
-    S.tipps = b.tipps || {}; S.strafen = b.strafen || [];
+    S.tipps = b.tipps || {}; S.strafen = b.strafen || []; S.duell = b.duell || null;
     S.ending = false; S.endPick = []; S.flash = "";
     quietShame();
     var pend = TEST.pending; TEST.pending = {}; TEST.backup = null;
@@ -7365,6 +7747,11 @@ td.extra { background: rgba(229, 88, 95, .07); }
       var pc = t.top.length ? revealCast(currentRounds(), [t.top[0].p.id]) : [];
       if (pc.length < 2) pc = S.players.slice(0, 6).map(function (pp, i, arr) { return { p: pp, mimiks: i, loser: i === arr.length - 1 }; });
       var pl = pc.filter(function (x) { return x.loser; })[0];
+      if (t.top.length === 2 && currentRounds().length) {
+        S.duell = S.duell || { a: t.top[0].p.id, b: t.top[1].p.id, wins: [], at: new Date().toISOString(), runs: t.runs || 0, maxM: t.maxM };
+        openFinale(finaleData(currentRounds(), [], S.seasons.length + 1, "season", [S.duell.a, S.duell.b]), null);
+        return;
+      }
       if (t.top.length && currentRounds().length) {
         var fd = finaleData(currentRounds(), [t.top[0].p.id], S.seasons.length + 1, "season");
         openFinale(fd, function () { openReveal([t.top[0].p.name], "Vorschau im Testmodus", []); });
@@ -7436,7 +7823,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 
   /* a tab that stays open for hours keeps old code: look for a newer version and offer (or do) a reload */
-  var BUILD = "2026-12-03a";
+  var BUILD = "2026-12-03b";
   (function () {
     if (!/github\.io$/.test(location.hostname) || !window.fetch) return;
     var bar = null, busy = false;
