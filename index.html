@@ -6743,7 +6743,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
     $("#end-season-btn").hidden = duelOn;
     if (duelOn) {
       var dsc = b5Score();
-      $("#duel-resume").textContent = "Zum Duell · " + playerName(S.duell.a) + " " + dsc.a + " : " + dsc.b + " " + playerName(S.duell.b);
+      $("#duel-resume").textContent = dsc.a >= 3 || dsc.b >= 3 ? "Duell entschieden · weiter zur Super-Mimik" : "Zum Duell · " + playerName(S.duell.a) + " " + dsc.a + " : " + dsc.b + " " + playerName(S.duell.b);
     }
     var locked = S.readOnly || S.mode === "init";
     $("#end-season-btn").disabled = locked || !cur.length || !t.top.length;
@@ -7297,6 +7297,18 @@ td.extra { background: rgba(229, 88, 95, .07); }
       finT(300, function () { b5Call("Best of 5", "Wer zuerst 3 Spiele gewinnt, kommt davon"); Sound.epicHit(48); finShake(); EPIC.zap("#FFD0D2"); });
       finT(1900, function () { b5Call("Spiel 1"); Sound.stamp(); });
       finT(3000, function () { b5Call("Fight!"); Sound.hit(1.1); finShake(); var c = { x: innerWidth / 2, y: innerHeight * 0.45 }; EPIC.shock(c.x, c.y, { color: "rgba(255, 255, 255, .95)", glow: "rgba(229, 88, 95, .7)" }); });
+    } else if (sc.a >= 3 || sc.b >= 3) {
+      /* decided, but the season was never closed (e.g. the phone was closed in between): do it now */
+      var lo = sc.a >= 3 ? Bp : A, wi = lo === A ? Bp : A;
+      $("#b5-ann").innerHTML = esc(wi.p.name) + " hat das Duell " + Math.max(sc.a, sc.b) + ":" + Math.min(sc.a, sc.b) + " gewonnen.";
+      $("#b5-q").textContent = "Gleich geht's zur Super-Mimik …";
+      finT(600, function () {
+        var f = $("#fn-stage").querySelector('.ff[data-pid="' + CSS.escape(lo.p.id) + '"]');
+        if (f) { var c = EPIC.centerOf(f); Sound.ko(); finShake(); EPIC.zap("#FFFFFF"); EPIC.shock(c.x, c.y, { color: "rgba(255, 255, 255, .98)", glow: "rgba(229, 88, 95, .9)", dur: 1.4 });
+          if (f.animate && !reduceMotion) f.animate([{ transform: "none", opacity: 1 }, { transform: "translate(40vw, 30vh) rotate(900deg) scale(.5)", opacity: 0 }], { duration: 1400, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" }); }
+        b5Call("K.O.", null, true);
+      });
+      finT(3200, function () { if (S.duell) b5Finish(); });
     } else finT(300, function () { b5Call("Weiter geht's", sc.a + " : " + sc.b); Sound.stamp(); });
   }
   function b5Call(txt, small, stay) {
@@ -7423,6 +7435,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
         var lo = sc2.a >= 3 ? d.b : d.a;
         B5.watch = { id: lo, sub: "Best of 5 verloren · " + Math.max(sc2.a, sc2.b) + ":" + Math.min(sc2.a, sc2.b) + " gegen " + playerName(lo === d.a ? d.b : d.a) };
         $("#b5-q").textContent = "Gleich geht's weiter …";
+        finT(9000, function () { if (S.duell && B5.open) b5Finish(); });
       }
     });
   }
@@ -7436,7 +7449,8 @@ td.extra { background: rgba(229, 88, 95, .07); }
     b5Result(false);
   }
   function b5Finish() {
-    var d = S.duell; if (!d) return;
+    var d = S.duell; if (!d || B5.finishing) return;
+    B5.finishing = true; setTimeout(function () { B5.finishing = false; }, 4000);
     var sc = b5Score(), loser = sc.a >= 3 ? d.b : d.a, winner = loser === d.a ? d.b : d.a;
     var sub = "Best of 5 verloren · " + Math.max(sc.a, sc.b) + ":" + Math.min(sc.a, sc.b) + " gegen " + playerName(winner) + (d.runs ? " · Gleichstand bei 10 Mimiks nach " + d.runs + " Runden" : "");
     B5.open = false;
@@ -7452,7 +7466,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
     var b = e.target.closest(".b5-pick[data-pid]");
     if (b && !b.disabled && S.duell && !B5.busy) {
       var sc = b5Score(); if (sc.a >= 3 || sc.b >= 3) return;
-      S.duell.wins.push(b.dataset.pid); persistDuell(); b5Result(true); return;
+      S.duell.wins.push(b.dataset.pid); b5Result(true); persistDuell(); return;
     }
     var u = e.target.closest("#b5-undo");
     if (u && !u.disabled) { arm(u, "Wirklich rückgängig?", function () { S.duell.wins.pop(); persistDuell(); B5.shown = S.duell.wins.length; b5Render(false); $("#b5-ann").innerHTML = "Letztes Spiel wurde zurückgenommen."; }); return; }
@@ -7823,7 +7837,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 
   /* a tab that stays open for hours keeps old code: look for a newer version and offer (or do) a reload */
-  var BUILD = "2026-12-03b";
+  var BUILD = "2026-12-03c";
   (function () {
     if (!/github\.io$/.test(location.hostname) || !window.fetch) return;
     var bar = null, busy = false;
