@@ -7889,7 +7889,7 @@ html.locked, html.locked body { overflow: hidden; }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 
   /* a tab that stays open for hours keeps old code: look for a newer version and offer (or do) a reload */
-  var BUILD = "2026-12-06a";
+  var BUILD = "2026-12-06b";
   (function () {
     if (!/github\.io$/.test(location.hostname) || !window.fetch) return;
     var bar = null, busy = false;
@@ -7917,7 +7917,7 @@ html.locked, html.locked body { overflow: hidden; }
 
   /* ---------- Zugang: group password (stored only as a hash, under rad/zugang) ---------- */
   var GATE_KEY = "aram-mimik-zugang";
-  var GATE_DEFAULT = "a696afdb6b9720d2f1654c4aa5fd13b9e0d0fc2518a0df5e5cc4eee4a656c0ea";
+  var GATE_DEFAULT = "5bad3830bff88618ce46134d8dbe8800d35e2796bedaaf99f68b572fbbf7f090";
   var GATE = { hash: "", db: null, go: null, active: false, open: false };
   function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
   var SHA_K = null, SHA_H0 = null;
@@ -7957,7 +7957,11 @@ html.locked, html.locked body { overflow: hidden; }
     return H.map(function (v) { return ("0000000" + (v >>> 0).toString(16)).slice(-8); }).join("");
   }
 
-  function gateNorm(pw) { return String(pw || "").trim().toLowerCase(); }
+  function gateNorm(pw) {
+    var s = String(pw || "").trim().toLowerCase();
+    if (s.normalize) s = s.normalize("NFC");
+    return s.replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
+  }
   function gateHashOf(pw) { return sha256("aram-mimik|" + gateNorm(pw)); }
   function gateStored() { try { return localStorage.getItem(GATE_KEY) || ""; } catch (e) { return ""; } }
   function gateRemember(h) { try { localStorage.setItem(GATE_KEY, h); } catch (e) {} }
