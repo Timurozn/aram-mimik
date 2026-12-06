@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>ARAM Mimik</title>
+<!doctype html><html lang="de" class="locked"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>ARAM Mimik</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1561,7 +1561,51 @@ td.extra { background: rgba(229, 88, 95, .07); }
   .wheel-box { transition: none; }
   .fight-bg::before, .beams i, .fight.shake2 .fight-inner { animation: none; }
 }
+
+/* Zugang: full-screen password gate in front of everything */
+html.locked, html.locked body { overflow: hidden; }
+.gate {
+  position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; padding: 24px; overflow: auto;
+  background:
+    radial-gradient(900px 520px at 50% -120px, rgba(40, 84, 150, .45), transparent 70%),
+    radial-gradient(700px 480px at 50% 115%, rgba(229, 88, 95, .14), transparent 70%),
+    var(--abyss);
+  transition: opacity .35s ease;
+}
+.gate.gone { opacity: 0; pointer-events: none; }
+.gate-card { width: min(360px, 100%); text-align: center; }
+.gate-emblem { width: 112px; margin: 0 auto 4px; aspect-ratio: 240 / 280; }
+.gate-emblem svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 22px rgba(229, 88, 95, .35)); }
+.gate h1 { margin: 0; font-family: var(--f-display); font-weight: 700; color: var(--gold); font-size: clamp(30px, 8vw, 40px); letter-spacing: .04em; }
+.gate-sub { margin: 2px 0 24px; color: var(--mute); font-size: 13px; letter-spacing: .16em; text-transform: uppercase; }
+.gate form { display: flex; flex-direction: column; gap: 10px; }
+.gate input {
+  height: 50px; border: 1px solid var(--line); border-radius: 10px; background: var(--deep); color: var(--ink);
+  padding: 0 14px; font-size: 18px; text-align: center; letter-spacing: .06em;
+}
+.gate input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(200, 170, 110, .2); }
+.gate .btn { height: 50px; font-size: 17px; justify-content: center; }
+.gate-err { min-height: 22px; margin: 2px 0 0; color: var(--blood); font-weight: 600; }
+.gate-wait { margin: 0; color: var(--mute); }
+.gate-card.shake { animation: gate-shake .42s; }
+@keyframes gate-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-10px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .gate-card.shake { animation: none; } .gate { transition: none; } }
+.pw-block { margin-top: 22px; }
 </style>
+
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-t">
+  <div class="gate-card" id="gate-card">
+    <div class="gate-emblem" id="gate-emblem" aria-hidden="true"></div>
+    <h1 id="gate-t">ARAM Mimik</h1>
+    <p class="gate-sub">Nur für die Strafbank</p>
+    <p class="gate-wait" id="gate-wait">Einen Moment …</p>
+    <form id="gate-form" hidden novalidate>
+      <input id="gate-pw" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" placeholder="Passwort" aria-label="Passwort" aria-describedby="gate-err">
+      <button class="btn" type="submit">Rein</button>
+      <p class="gate-err" id="gate-err" role="alert"></p>
+    </form>
+  </div>
+</div>
 
 <div class="ambient" id="ambient" aria-hidden="true"></div>
 <div class="wrap">
@@ -1825,6 +1869,11 @@ td.extra { background: rgba(229, 88, 95, .07); }
           <div class="eyebrow">Riot-Verbindung</div>
           <form id="rp-form" autocomplete="off"><input id="rp-url" placeholder="https://…workers.dev" inputmode="url"><button class="btn ghost" type="submit">Speichern &amp; testen</button></form>
           <p class="note" id="rp-status" style="margin-top:8px"></p>
+          <div class="pw-block" id="pw-block" hidden>
+            <div class="eyebrow">Passwort der Seite</div>
+            <form id="pw-form" autocomplete="off"><input id="pw-new" type="text" autocomplete="new-password" autocapitalize="none" spellcheck="false" placeholder="Neues Passwort" aria-label="Neues Passwort"><button class="btn ghost" id="pw-save" type="submit">Ändern</button></form>
+            <p class="note" id="pw-status" style="margin-top:8px">Wer es einmal eingegeben hat, bleibt auf seinem Gerät drin. Nach einer Änderung müssen alle anderen das neue Passwort einmal eingeben.</p>
+          </div>
         </div>
         <div>
           <div class="eyebrow">Riot-Namen der Spieler</div>
@@ -2391,11 +2440,13 @@ td.extra { background: rgba(229, 88, 95, .07); }
       .then(function () { return loadScript(FIREBASE_SDK + "firebase-database-compat.js"); })
       .then(function () {
         var app = window.firebase.initializeApp(FIREBASE_CONFIG);
-        startDb(rtdbAdapter(window.firebase.database(app)));
+        gateThen(rtdbAdapter(window.firebase.database(app)), startDb);
       })
       .catch(function () {
-        startLocal();
-        $("#status-text").textContent = "Server nicht erreichbar · nur auf diesem Gerät";
+        gateLocal(function () {
+          startLocal();
+          $("#status-text").textContent = "Server nicht erreichbar · nur auf diesem Gerät";
+        });
       });
   }
 
@@ -2517,9 +2568,10 @@ td.extra { background: rgba(229, 88, 95, .07); }
     renderAll();
     var c = window.claude;
     if (!c || typeof c.use !== "function") {
-      if (FIREBASE_CONFIG && FIREBASE_CONFIG.databaseURL) startFirebase(); else startLocal();
+      if (FIREBASE_CONFIG && FIREBASE_CONFIG.databaseURL) startFirebase(); else gateLocal(startLocal);
       return;
     }
+    gateSkip();
     setStatus("loading");
     c.use("db").then(function (db) {
       if (!db) { startLocal(); return; }
@@ -7837,7 +7889,7 @@ td.extra { background: rgba(229, 88, 95, .07); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 
   /* a tab that stays open for hours keeps old code: look for a newer version and offer (or do) a reload */
-  var BUILD = "2026-12-03c";
+  var BUILD = "2026-12-06a";
   (function () {
     if (!/github\.io$/.test(location.hostname) || !window.fetch) return;
     var bar = null, busy = false;
@@ -7861,6 +7913,145 @@ td.extra { background: rgba(229, 88, 95, .07); }
     setInterval(check, 5 * 60 * 1000);
     setTimeout(check, 20000);
   })();
+
+
+  /* ---------- Zugang: group password (stored only as a hash, under rad/zugang) ---------- */
+  var GATE_KEY = "aram-mimik-zugang";
+  var GATE_DEFAULT = "a696afdb6b9720d2f1654c4aa5fd13b9e0d0fc2518a0df5e5cc4eee4a656c0ea";
+  var GATE = { hash: "", db: null, go: null, active: false, open: false };
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+  var SHA_K = null, SHA_H0 = null;
+  function sha256(text) {
+    var i, j;
+    if (!SHA_K) {
+      SHA_K = []; SHA_H0 = [];
+      for (var n = 2, c = 0; c < 64; n++) {
+        var prime = true;
+        for (var f = 2; f * f <= n; f++) if (n % f === 0) { prime = false; break; }
+        if (!prime) continue;
+        if (c < 8) SHA_H0[c] = (Math.pow(n, 1 / 2) % 1) * 4294967296 | 0;
+        SHA_K[c++] = (Math.pow(n, 1 / 3) % 1) * 4294967296 | 0;
+      }
+    }
+    var s = unescape(encodeURIComponent(text)), len = s.length * 8, words = [];
+    s += "\x80";
+    while (s.length % 64 !== 56) s += "\x00";
+    for (i = 0; i < s.length; i++) words[i >> 2] |= s.charCodeAt(i) << ((3 - (i & 3)) * 8);
+    words.push((len / 4294967296) | 0, len | 0);
+    var H = SHA_H0.slice(), W = [];
+    for (j = 0; j < words.length; j += 16) {
+      var a = H[0], b = H[1], c3 = H[2], d = H[3], e = H[4], f3 = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        if (i < 16) W[i] = words[j + i] | 0;
+        else {
+          var x = W[i - 15], y = W[i - 2];
+          W[i] = (W[i - 16] + (rotr(x, 7) ^ rotr(x, 18) ^ (x >>> 3)) + W[i - 7] + (rotr(y, 17) ^ rotr(y, 19) ^ (y >>> 10))) | 0;
+        }
+        var t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f3) ^ (~e & g)) + SHA_K[i] + W[i]) | 0;
+        var t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c3) ^ (b & c3))) | 0;
+        h = g; g = f3; f3 = e; e = (d + t1) | 0; d = c3; c3 = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c3) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f3) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map(function (v) { return ("0000000" + (v >>> 0).toString(16)).slice(-8); }).join("");
+  }
+
+  function gateNorm(pw) { return String(pw || "").trim().toLowerCase(); }
+  function gateHashOf(pw) { return sha256("aram-mimik|" + gateNorm(pw)); }
+  function gateStored() { try { return localStorage.getItem(GATE_KEY) || ""; } catch (e) { return ""; } }
+  function gateRemember(h) { try { localStorage.setItem(GATE_KEY, h); } catch (e) {} }
+  function gateLock() {
+    GATE.active = true;
+    var w = $(".wrap"); if (w) w.inert = true;
+    $("#pw-block").hidden = false;
+    try { $("#gate-emblem").innerHTML = emblemSVG(false); } catch (e) {}
+  }
+  function gateSkip() {
+    GATE.active = false; GATE.open = true;
+    document.documentElement.classList.remove("locked");
+    $("#gate").hidden = true;
+    $("#pw-block").hidden = true;
+  }
+  function gateDecide(h, anyStored) {
+    GATE.hash = h || GATE_DEFAULT;
+    var st = gateStored();
+    if (st && (st === GATE.hash || anyStored)) { gateOpen(); return; }
+    $("#gate-wait").hidden = true;
+    $("#gate-form").hidden = false;
+    setTimeout(function () { $("#gate-pw").focus({ preventScroll: true }); }, 30);
+  }
+  function gateOpen() {
+    if (GATE.open) return;
+    GATE.open = true;
+    document.documentElement.classList.remove("locked");
+    var w = $(".wrap"); if (w) w.inert = false;
+    var g = $("#gate");
+    g.classList.add("gone");
+    setTimeout(function () { g.hidden = true; }, 400);
+    var go = GATE.go; GATE.go = null;
+    if (go) go(GATE.db);
+  }
+  /* online: read the current hash once, then either let this device straight in or ask */
+  function gateThen(db, go) {
+    GATE.db = db; GATE.go = go;
+    gateLock();
+    var done = false, unsub = null;
+    var slow = setTimeout(function () { if (!done) $("#gate-wait").textContent = "Server antwortet langsam …"; }, 6000);
+    function have(h) {
+      if (done) return;
+      done = true; clearTimeout(slow);
+      if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
+      gateDecide(h, false);
+    }
+    try {
+      unsub = db.doc("rad/zugang").onSnapshot(function (snap) {
+        var x = snap.exists ? (snap.data() || {}) : {};
+        have(typeof x.h === "string" && /^[0-9a-f]{64}$/.test(x.h) ? x.h : "");
+      }, function () { have(""); });
+      if (done && unsub) { try { unsub(); } catch (e) {} unsub = null; }
+    } catch (e) { have(""); }
+  }
+  /* no server: a device that got in before stays in, a new one needs the start password */
+  function gateLocal(go) {
+    GATE.db = null; GATE.go = go;
+    gateLock();
+    gateDecide("", true);
+  }
+  $("#gate-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var inp = $("#gate-pw"), err = $("#gate-err"), card = $("#gate-card");
+    if (!gateNorm(inp.value)) { err.textContent = "Passwort eingeben."; inp.focus(); return; }
+    var h = gateHashOf(inp.value);
+    if (h === GATE.hash) { err.textContent = ""; gateRemember(h); gateOpen(); return; }
+    err.textContent = "Falsches Passwort.";
+    inp.value = ""; inp.focus();
+    card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+  });
+  $("#pw-new").addEventListener("input", function () { var b = $("#pw-save"); b.removeAttribute("data-armed"); b.textContent = "Ändern"; });
+  $("#pw-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var raw = $("#pw-new").value, v = gateNorm(raw), st = $("#pw-status"), btn = $("#pw-save");
+    if (v.length < 4) { st.textContent = "Mindestens 4 Zeichen."; return; }
+    if (S.test) { st.textContent = "Im Testmodus wird das Passwort nicht geändert."; return; }
+    if (!live() || !GATE.db) { st.textContent = "Geht nur mit Verbindung zum Server."; return; }
+    var h = gateHashOf(v);
+    if (h === GATE.hash) { st.textContent = "Das ist schon das aktuelle Passwort."; return; }
+    if (btn.getAttribute("data-armed") !== "1") {
+      btn.setAttribute("data-armed", "1"); btn.textContent = "Sicher? Nochmal tippen";
+      st.textContent = "Neues Passwort wird „" + v + "“. Alle anderen müssen es beim nächsten Öffnen einmal eingeben.";
+      return;
+    }
+    btn.removeAttribute("data-armed"); btn.textContent = "Ändern"; btn.disabled = true;
+    GATE.db.doc("rad/zugang").set({ h: h, at: Date.now() }).then(function () {
+      GATE.hash = h; gateRemember(h);
+      btn.disabled = false; $("#pw-new").value = "";
+      st.textContent = "Geändert. Das neue Passwort ist „" + v + "“. Sag es den anderen.";
+    }, function () {
+      btn.disabled = false;
+      st.textContent = "Konnte nicht gespeichert werden. Versuch es nochmal.";
+    });
+  });
 
   showView(location.hash.replace("#", ""));
   boot();
