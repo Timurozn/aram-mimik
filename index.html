@@ -737,11 +737,32 @@ button.av:disabled { cursor: default; }
 .blitz.strike .blitz-name { animation: fade-up .6s ease .5s forwards; }
 .blitz-sub { max-width: 640px; font-size: 19px; color: #DCEBFF; opacity: 0; }
 .blitz.strike .blitz-sub { animation: fade-up .6s ease 1.1s forwards; }
+.blitz-spin { margin-top: 6px; padding: 8px 18px; border-radius: 999px; border: 2px solid #FFE36B; background: rgba(40, 30, 0, .55); color: #FFE36B;
+  font: 400 clamp(22px, 4.6vw, 34px)/1.1 "Bebas Neue", var(--f-body); letter-spacing: .08em; box-shadow: 0 0 30px rgba(255, 227, 107, .35); opacity: 0; }
+.blitz.strike .blitz-spin { animation: fade-up .6s ease 1.6s forwards, bz-spin-pulse 1.2s ease-in-out 2.2s infinite alternate; }
+@keyframes bz-spin-pulse { to { box-shadow: 0 0 0 6px rgba(255, 227, 107, .15), 0 0 50px rgba(255, 227, 107, .6); } }
+.blitz.brew { background: #000; }
+.blitz.brew .blitz-sky { filter: brightness(.35); animation: clouds 9s ease-in-out infinite alternate; }
+.blitz.brew .blitz-inner { opacity: 0; }
+.blitz-inner { transition: opacity .2s; }
+.blitz-rain { position: fixed; inset: 0; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 1.2s ease; }
+.blitz:not([hidden]) .blitz-rain { opacity: 1; }
+.blitz-rain i { position: absolute; top: -25%; left: var(--x); width: 1.6px; height: var(--h); opacity: var(--o);
+  background: linear-gradient(to bottom, rgba(190, 210, 255, 0), rgba(200, 220, 255, .7)); rotate: 14deg;
+  animation: bz-rain var(--d) linear var(--dl) infinite; }
+@keyframes bz-rain { from { translate: 0 0; } to { translate: -34vh 140vh; } }
+.blitz-glow { position: fixed; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(70% 55% at var(--gx, 50%) 0%, rgba(215, 232, 255, .9), rgba(120, 160, 255, .28) 50%, transparent 80%); }
+.blitz-glow.go { animation: bz-glow-flick .7s ease-out; }
+@keyframes bz-glow-flick { 0% { opacity: .95; } 10% { opacity: .12; } 20% { opacity: .75; } 100% { opacity: 0; } }
 #blitz-close { margin-top: 14px; opacity: 0; }
 .blitz.strike #blitz-close { animation: fade-up .6s ease 2.2s forwards; }
 
 @media (prefers-reduced-motion: reduce) {
   .blitz-sky, .blitz.strike .blitz-sky, .blitz.strike .blitz-inner, .blitz.strike .blitz-pic .shame-av, .blitz.strike .blitz-pic .smoke, .blitz.strike .blitz-title { animation: none !important; }
+  .blitz-rain, .blitz-glow.go, .blitz.strike .blitz-spin { animation: none !important; }
+  .blitz-rain { display: none; }
+  .blitz-spin { opacity: 1 !important; }
   .blitz-title, .blitz-name, .blitz-sub, #blitz-close { opacity: 1 !important; transform: skewX(-9deg) !important; }
   .blitz-name, .blitz-sub, #blitz-close { transform: none !important; }
 }
@@ -1837,7 +1858,7 @@ html.locked, html.locked body { overflow: hidden; }
 
   <section class="view" id="view-punkte" role="tabpanel" aria-labelledby="tab-punkte" hidden>
     <div class="points">
-      <div class="rules"><b>Platz nach Schaden:</b> <span>1. = 5 P</span><span>2. = 4 P</span><span>3. = 3 P</span><span>4. = 2 P</span><span>5. = 1 P</span><span>· eine Runde = 4 Spiele</span><span>· Doppelt pro Spieler: Mimik zählt ×2</span><span>· Gleichstand Letzter: 2 Spieler = 1 gegen 1</span><span>· ab 3 Spielern: wer mal Erster war, ist sicher</span><span>· ⚡ Geblitzt: wer nicht mehr aufholen kann</span></div>
+      <div class="rules"><b>Platz nach Schaden:</b> <span>1. = 5 P</span><span>2. = 4 P</span><span>3. = 3 P</span><span>4. = 2 P</span><span>5. = 1 P</span><span>· eine Runde = 4 Spiele</span><span>· Doppelt pro Spieler: Mimik zählt ×2</span><span>· Gleichstand Letzter: 2 Spieler = 1 gegen 1</span><span>· ab 3 Spielern: wer mal Erster war, ist sicher</span><span>· ⚡ Geblitzt: wer nach Spiel 3 nicht mehr aufholen kann, dreht 2× am Rad</span></div>
 
       <div class="panel flash" id="flash" hidden aria-live="polite"></div>
 
@@ -2134,11 +2155,14 @@ html.locked, html.locked body { overflow: hidden; }
 <div class="flashfx" id="flashfx" aria-hidden="true"></div>
 <div class="blitz" id="blitz" hidden role="dialog" aria-modal="true" aria-labelledby="blitz-title">
   <div class="blitz-sky" aria-hidden="true"></div>
+  <div class="blitz-glow" id="blitz-glow" aria-hidden="true"></div>
+  <div class="blitz-rain" id="blitz-rain" aria-hidden="true"></div>
   <div class="blitz-inner">
     <div class="blitz-pic" id="blitz-pic" aria-hidden="true"></div>
     <div class="blitz-title" id="blitz-title">Geblitzt!</div>
     <div class="blitz-name" id="blitz-name"></div>
     <div class="blitz-sub" id="blitz-sub"></div>
+    <div class="blitz-spin" id="blitz-spin"></div>
     <button class="btn" id="blitz-close" type="button">Weiter</button>
   </div>
 </div>
@@ -3080,7 +3104,7 @@ html.locked, html.locked body { overflow: hidden; }
     if (!last) return {};
     var out = {};
     last.mimik.forEach(function (id) {
-      var need = isDbl(last, id) ? 2 : 1;
+      var need = (isDbl(last, id) ? 2 : 1) * (last.blitz && last.mimik.length === 1 ? 2 : 1);
       var done = S.strafen.filter(function (x) { return x.who === id && x.at > last.at; }).length;
       if (done < need) out[id] = need - done;
     });
@@ -3381,7 +3405,7 @@ html.locked, html.locked body { overflow: hidden; }
       Sound.hellHit();
       hellOn();
       $("#ev").classList.add("hell");
-      $("#ev-k").textContent = name ? "Gnade dir Gott, " + name : "Gnade euch Gott";
+      $("#ev-k").textContent = name ? "Kein Weg zurück, " + name : "Kein Weg zurück";
       $("#ev-tape1").textContent = $("#ev-tape2").textContent = tapeText("Teufelsrad");
       EPIC.embers($("#ev-embers"), "#FF5A36", "rgba(255, 60, 20, .75)", 70);
       if (!reduceMotion) {
@@ -4649,13 +4673,40 @@ html.locked, html.locked body { overflow: hidden; }
         oscs.forEach(function (o) { o.stop(n + 1.3); }); lfo.stop(n + 1.3);
       } };
     }
+    /* Geblitzt: rain and wind under the whole scene, until stop() */
+    function storm() {
+      var c = ensure(); if (!c) return null;
+      var t = c.currentTime + 0.02;
+      var n = noise(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), g = c.createGain();
+      hp.type = "highpass"; hp.frequency.value = 900; lp.type = "lowpass"; lp.frequency.value = 6500;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 1.4);
+      n.connect(hp); hp.connect(lp); lp.connect(g); g.connect(fxbus); n.start(t);
+      var n2 = noise(), lp2 = c.createBiquadFilter(), g2 = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+      lp2.type = "lowpass"; lp2.frequency.value = 240;
+      lfo.frequency.value = 0.15; lg.gain.value = 0.04; lfo.connect(lg); lg.connect(g2.gain);
+      g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.1, t + 1.6);
+      n2.connect(lp2); lp2.connect(g2); g2.connect(fxbus); n2.start(t); lfo.start(t);
+      braam(t + 0.05, 28, 2.6, 0.12);
+      var stopped = false;
+      return { stop: function () {
+        if (stopped || !ac) return; stopped = true;
+        var e = ac.currentTime;
+        [g, g2].forEach(function (x) { x.gain.cancelScheduledValues(e); x.gain.setValueAtTime(Math.max(0.0001, x.gain.value), e); x.gain.exponentialRampToValueAtTime(0.0001, e + 1.3); });
+        n.stop(e + 1.4); n2.stop(e + 1.4); lfo.stop(e + 1.4);
+      } };
+    }
+    function clap(vol, far) {
+      var c = ensure(); if (!c) return;
+      var t = c.currentTime + 0.02 + (far ? 0.3 : 0);
+      crack(t, vol * (far ? 0.3 : 0.75)); boom(t + 0.02, far ? 0.45 : 0.85); rumble(t + 0.05, far ? 2.6 : 3.6, vol * 0.45);
+    }
     function setMuted(v) {
       muted = v;
       try { localStorage.setItem("aram-mute", v ? "1" : "0"); } catch (e) {}
       if (v && ac && ac.state === "running" && ac.suspend) ac.suspend();
     }
     return { tick: tick, ooh: ooh, pop: pop, celebrate: celebrate, tension: tension, hit: hit, epicHit: epicHit, roast: roast, thunder: thunder, whoosh: whoosh, whip: whip, stamp: stamp, ko: ko, fightLoop: fightLoop, safe: safe, splat: splat, mock: mock,
-      alarm: alarm, evLand: evLand, hellHit: hellHit, hellLoop: hellLoop,
+      alarm: alarm, evLand: evLand, hellHit: hellHit, hellLoop: hellLoop, storm: storm, clap: clap,
       setMuted: setMuted, isMuted: function () { return muted; } };
   })();
 
@@ -5320,6 +5371,7 @@ html.locked, html.locked body { overflow: hidden; }
     var body = $("#score-body");
     var st = standings();
     var blz = blitzFor(st);
+    setTimeout(function () { blitzWatch(blz); }, 0);
     var locked = S.readOnly || S.mode === "init";
     renderHead();
     var dupIds = {};
@@ -5911,7 +5963,7 @@ html.locked, html.locked body { overflow: hidden; }
     }
     ext("dmg", false, "Schadenskönig", "gold", function (r) { return fmtDmg(Math.round(r.dmg)) + " Schaden pro Spiel. Mehr macht keiner."; });
     ext("k", false, "Killer", "gold", function (r) { return fx1(r.k) + " Kills pro Spiel. Der Sensenmann der Runde."; });
-    ext("d", true, "Unsterblich", "good", function (r) { return "Nur " + fx1(r.d) + " Tode pro Spiel. Wie macht der das?"; });
+    ext("d", true, "Lebensversicherung", "good", function (r) { return "Nur " + fx1(r.d) + " Tode pro Spiel. Stirbt so selten, dass jede Versicherung ihn sofort nehmen würde."; });
     ext("a", false, "Assist-Sammler", "good", function (r) { return fx1(r.a) + " Assists pro Spiel. Macht die Arbeit, andere kassieren."; });
     ext("d", false, "Dauerleiche", "bad", function (r) { return fx1(r.d) + " Tode pro Spiel. Liegt öfter am Boden als er steht."; });
     ext("share", true, "Mitläufer", "bad", function (r) { return "Nur " + Math.round(r.share * 100) + " % vom Teamschaden. Läuft halt so mit."; });
@@ -6596,7 +6648,7 @@ html.locked, html.locked body { overflow: hidden; }
     if (SHAME.lastIds === info.ids) SHAME.streak++; else { SHAME.streak = 1; SHAME.lastIds = info.ids; }
     SHAME.taunt = tauntFor(info); SHAME.tauntKey = info.ids;
     renderShame(st);
-    var calm = $("#view-punkte").hidden || document.hidden || Fight.open || !$("#reveal").hidden || !$("#confirm").hidden || S.ending;
+    var calm = $("#view-punkte").hidden || document.hidden || Fight.open || !$("#reveal").hidden || !$("#confirm").hidden || S.ending || !!blitzFor(st) || !$("#blitz").hidden;
     if (!calm) showRoast(info, SHAME.taunt);
   }
   function quietShame(ms) { SHAME.readyAt = performance.now() + (ms || 1500); SHAME.cols = null; }
@@ -6710,13 +6762,13 @@ html.locked, html.locked body { overflow: hidden; }
     }
     S.ending = false; S.endPick = []; S.endRule = null;
     flash("Runde eingetragen. Die Mimik macht <b>" + mNames + "</b>" + (viaDuel ? " nach dem Duell" : "") +
-      (r.blitz ? " – <b>⚡ geblitzt</b>" : "") + (r.regel ? " – nach der Erster-Regel" : "") +
+      (r.blitz ? " – <b>⚡ geblitzt, " + (wasDouble ? "4" : "2") + "× am Rad drehen</b>" : "") + (r.regel ? " – nach der Erster-Regel" : "") +
       (wasDouble ? " – <b>doppelt, zählt als 2 Mimiks</b>" : "") + "." + tipRes + " Alles steht jetzt in der Rangliste.");
     renderRanking();
   }
 
   /* ---------- Geblitzt ---------- */
-  var Blitz = { timers: [], crackle: null };
+  var Blitz = { timers: [], crackle: null, storm: null };
   function sayDeep(text) {
     if (Sound.isMuted() || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
     try {
@@ -6727,6 +6779,16 @@ html.locked, html.locked body { overflow: hidden; }
       window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
     } catch (e) {}
   }
+  function blitzSpins(b) { return b && b.p && b.p.dbl ? 4 : 2; }
+  function stopStorm() {
+    Blitz.timers.forEach(clearTimeout); Blitz.timers = []; clearInterval(Blitz.crackle);
+    if (Blitz.storm) { Blitz.storm.stop(); Blitz.storm = null; }
+  }
+  function blitzGlow(fx) {
+    var g = $("#blitz-glow");
+    g.style.setProperty("--gx", Math.round(fx * 100) + "%");
+    g.classList.remove("go"); void g.offsetWidth; g.classList.add("go");
+  }
   function openBlitz(b, preview) {
     var ov = $("#blitz"), pic = $("#blitz-pic");
     pic.innerHTML = '<div class="shame-av"></div><span class="smoke" style="--sd:.9s;--sx:-18px"></span><span class="smoke" style="--sd:1.6s;--sx:14px"></span><span class="smoke" style="--sd:2.3s;--sx:-6px"></span>';
@@ -6735,19 +6797,38 @@ html.locked, html.locked body { overflow: hidden; }
     $("#blitz-sub").textContent = (preview ? "Vorschau im Testmodus. " : "") + "Nach Spiel " + b.after + " schon " + b.gap + " Punkte hinter " +
       (b.next && b.next.length ? b.next.join(" & ") : "dem Vorletzten") + " – selbst mit " + (b.left === 1 ? "einem Sieg" : b.left + " Siegen") +
       " nicht mehr aufzuholen. Die Mimik macht " + b.p.name + ".";
-    Blitz.timers.forEach(clearTimeout); Blitz.timers = []; clearInterval(Blitz.crackle);
-    ov.hidden = false; ov.className = "blitz";
+    $("#blitz-spin").textContent = "⚡ Strafe: " + blitzSpins(b) + "× am Rad drehen" + (b.p.dbl ? " (Doppelt × Blitz)" : "");
+    stopStorm();
+    var rain = $("#blitz-rain");
+    if (!rain.children.length && !reduceMotion) {
+      var h = "";
+      for (var i = 0; i < 90; i++) h += '<i style="--x:' + Math.round(Math.random() * 130) + "%;--h:" + Math.round(50 + Math.random() * 70) + "px;--o:" + (0.25 + Math.random() * 0.6).toFixed(2) +
+        ";--d:" + (0.45 + Math.random() * 0.4).toFixed(2) + "s;--dl:-" + (Math.random() * 1.2).toFixed(2) + 's"></i>';
+      rain.innerHTML = h;
+    }
+    ov.hidden = false; ov.className = "blitz brew";
     document.body.classList.add("noscroll");
     lastFocus = document.activeElement;
     $("#blitz-close").focus({ preventScroll: true });
-    Sound.thunder();
+    Blitz.storm = Sound.storm();
     function T(ms, fn) { Blitz.timers.push(setTimeout(fn, reduceMotion ? 0 : ms)); }
-    T(150, function () { EPIC.zap("#BFD9FF"); });
-    T(370, function () { EPIC.zap("#9FC4FF"); });
-    T(600, function () {
+    function far(fx, fy, w) {
+      var W = innerWidth, H = innerHeight, x = W * fx, y = H * fy;
+      blitzGlow(fx);
+      EPIC.bolt(x, y, { from: { x: x + (Math.random() - 0.5) * W * 0.3, y: -30 }, count: 1, width: w || 3, dur: 0.45, branch: 1.2, color: Math.random() < 0.5 ? "#CFE3FF" : "#B9A2FF", spread: 0 });
+    }
+    if (!reduceMotion) {
+      T(320, function () { blitzGlow(0.2); Sound.clap(0.25, true); });
+      T(780, function () { far(0.78, 0.45, 2.5); });
+      T(900, function () { Sound.thunder(); });
+      T(1150, function () { blitzGlow(0.5); });
+    } else Sound.thunder();
+    T(1500, function () {
+      ov.classList.remove("brew");
       ov.classList.add("strike");
       var c = EPIC.centerOf(pic);
       EPIC.zap("#FFFFFF");
+      blitzGlow(0.5);
       var fl = $("#flashfx"); fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
       EPIC.bolt(c.x, c.y, { count: 1, width: 18, spread: 0.08, dur: 1.5, branch: 2.2, color: "#8FD3FF" });
       EPIC.bolt(c.x, c.y, { count: 2, width: 6, spread: 0.45, dur: 1.1, branch: 1.4, color: "#B9A2FF" });
@@ -6762,21 +6843,55 @@ html.locked, html.locked body { overflow: hidden; }
         if (++n > 16) clearInterval(Blitz.crackle);
       }, 150);
     });
-    T(1700, function () {
+    T(2700, function () {
       var c = EPIC.centerOf(pic);
       EPIC.zap("#DDEBFF");
       EPIC.bolt(c.x, c.y, { count: 1, width: 9, spread: 0.3, dur: 0.8, branch: 1.6, color: "#8FD3FF" });
+      Sound.clap(0.5, false);
     });
-    T(12000, function () { if (!ov.hidden) closeBlitz(); });
+    /* the storm keeps going: lightning somewhere in the sky every one to three seconds */
+    function bg() {
+      if (ov.hidden) return;
+      far(0.06 + Math.random() * 0.88, 0.3 + Math.random() * 0.45, 2 + Math.random() * 4);
+      Sound.clap(0.25 + Math.random() * 0.3, Math.random() < 0.55);
+      Blitz.timers.push(setTimeout(bg, 1100 + Math.random() * 1900));
+    }
+    if (!reduceMotion) T(3600, bg);
+    T(16000, function () { if (!ov.hidden) closeBlitz(); });
   }
   function closeBlitz() {
-    Blitz.timers.forEach(clearTimeout); Blitz.timers = []; clearInterval(Blitz.crackle);
+    stopStorm();
     var ov = $("#blitz");
     if (ov.hidden) return;
     ov.hidden = true; ov.className = "blitz";
     document.body.classList.remove("noscroll");
     if (S.ending) $("#endbox").scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
     else if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+  /* automatisch: sobald nach Spiel 3 feststeht, dass jemand nicht mehr aufholen kann – auf jedem Gerät einmal */
+  var BLITZ_KEY = "aram-mimik-blitz", BLITZ_MEM = "", BLITZ_RETRY = 0;
+  function blitzKey(b) {
+    return b.p.id + "|" + b.after + "|" + S.players.map(function (p) { return p.id + ":" + p.p.slice(0, b.after).join(","); }).join(";");
+  }
+  function blitzSeen(b) {
+    var k = blitzKey(b);
+    if (BLITZ_MEM === k) return true;
+    try { return localStorage.getItem(BLITZ_KEY) === k; } catch (e) { return false; }
+  }
+  function blitzMark(b) { var k = blitzKey(b); BLITZ_MEM = k; try { localStorage.setItem(BLITZ_KEY, k); } catch (e) {} }
+  function overlayBusy() {
+    if (S.spinning || EV.mode) return true;
+    return ["#ev", "#win", "#finale", "#reveal", "#fight", "#confirm", "#roast", "#blitz"].some(function (sel) { var el = $(sel); return el && !el.hidden; });
+  }
+  function blitzWatch(blz) {
+    if (!blz || S.mode === "init" || blitzSeen(blz)) return;
+    if (overlayBusy()) {
+      clearTimeout(BLITZ_RETRY);
+      BLITZ_RETRY = setTimeout(function () { blitzWatch(blitzFor(standings())); }, 2500);
+      return;
+    }
+    blitzMark(blz);
+    openBlitz(blz);
   }
   $("#blitz-close").addEventListener("click", closeBlitz);
 
@@ -7021,7 +7136,7 @@ html.locked, html.locked body { overflow: hidden; }
     }
     S.ending = true; S.endRule = null; S.endPick = [bottom[0].p.id]; renderPoints();
     var blz = blitzFor(st);
-    if (blz) { openBlitz(blz); return; }
+    if (blz && !blitzSeen(blz)) { blitzMark(blz); openBlitz(blz); return; }
     $("#endbox").scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
   });
   $("#end-cancel").addEventListener("click", function () { S.ending = false; S.endPick = []; S.endRule = null; renderPoints(); });
@@ -7206,7 +7321,13 @@ html.locked, html.locked body { overflow: hidden; }
     var scope = best ? "insgesamt" : "in dieser Rangliste";
     /* one title goes to at most two players; every player shows at most his three strongest titles */
     function give(list, label, cls, why, prio) {
-      if (!list.length || list.length > 2) return;
+      if (!list.length) return;
+      if (list.length > 1) {
+        /* Titel gibt es nur einmal: bei Gleichstand gewinnt, wer es in weniger Runden geschafft hat */
+        var rr = list.map(function (a) { return { a: a, r: (a.a && a.a.runden) || a.runden || a.n || 0 }; }).sort(function (x, y) { return x.r - y.r; });
+        if (rr[0].r === rr[1].r) return;
+        list = [rr[0].a];
+      }
       list.forEach(function (a) { cand.push({ id: a.p.id, t: [label, cls, why], prio: prio || 0 }); });
     }
     function tops(list, key, low) {
@@ -7280,10 +7401,224 @@ html.locked, html.locked body { overflow: hidden; }
       var tr = tops(md, "kp", true); give(tr, "Tourist", "bad", "Nur " + Math.round(tr[0].kp * 100) + " % Kill-Beteiligung. War beim Teamfight nur zu Besuch.", 38);
       var kk = tops(md, "steal"); if (kk.length && kk[0].steal > 1.15) give(kk, "Kill-Klauer", "bad", "Holt " + Math.round(kk[0].ks * 100) + " % der Team-Kills mit nur " + Math.round(kk[0].share * 100) + " % des Schadens. Klaut die letzten Treffer.", 40);
     }
+    /* ---------- neue Titel: jeder nur einmal, mit Details aus Spielen, Runden und dem Rad ---------- */
+    var byId = {}; pl.forEach(function (a) { byId[a.p.id] = a; });
+    function say(seed, arr) { var h = 7; for (var i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0; return arr[Math.abs(h) % arr.length]; }
+    function fill(t, o) { return t.replace(/\{(\w+)\}/g, function (m, k) { return o[k] !== undefined ? o[k] : m; }); }
+    function solo(items, val, low, ok) {
+      var c = items.filter(function (x) { return byId[x.id]; }).map(function (x) { return { x: x, v: val(x) }; })
+        .filter(function (o) { return typeof o.v === "number" && isFinite(o.v) && (!ok || ok(o.v, o.x)); });
+      if (!c.length) return null;
+      c.sort(function (a, b) { return low ? a.v - b.v : b.v - a.v; });
+      return c.length > 1 && c[0].v === c[1].v ? null : c[0];
+    }
+    function award(o, label, cls, texts, vars, prio) {
+      if (!o) return;
+      cand.push({ id: o.x.id, t: [label, cls, fill(say(label + o.x.id + JSON.stringify(vars), texts), vars)], prio: prio });
+    }
+    function xTimes(n) { return n === 1 ? "einmal" : n + "×"; }
+    function d1(v) { return fx1(Math.round(v * 10) / 10); }
+    /* Plätze in den einzelnen Spielen */
+    var PS = {};
+    (rounds || []).forEach(function (r) {
+      if (!r.plc) return;
+      r.entries.forEach(function (e) {
+        var arr = r.plc[e.id]; if (!arr || !byId[e.id]) return;
+        var x = PS[e.id] || (PS[e.id] = { id: e.id, g: 0, c: [0, 0, 0, 0, 0, 0], jump: 0, s1: 0, n1: 0, s13: 0, n13: 0, s4: 0, n4: 0, sum: 0, sq: 0, late: 0 });
+        arr.forEach(function (v, gi) {
+          if (!(v >= 1 && v <= 5)) return;
+          x.g++; x.c[v]++; x.sum += v; x.sq += v * v;
+          if (gi === 0) { x.s1 += v; x.n1++; }
+          if (gi < 3) { x.s13 += v; x.n13++; } else if (gi === 3) { x.s4 += v; x.n4++; }
+          var pv = arr[gi - 1];
+          if (gi > 0 && pv >= 1 && pv <= 5 && Math.abs(v - pv) >= 3) x.jump++;
+        });
+      });
+      if (r.mimik.length && r.entries.every(function (e) { return r.plc[e.id] && r.plc[e.id].length >= BASE_GAMES; })) {
+        var pre = {};
+        r.entries.forEach(function (e) { var t = 0; r.plc[e.id].slice(0, BASE_GAMES - 1).forEach(function (v) { t += pts(v); }); pre[e.id] = t; });
+        var minPre = Math.min.apply(null, r.entries.map(function (e) { return pre[e.id]; }));
+        r.mimik.forEach(function (id) { if (PS[id] && pre[id] > minPre) PS[id].late++; });
+      }
+    });
+    var ps = Object.keys(PS).map(function (k) { return PS[k]; }).filter(function (x) { return x.g >= 8; });
+    var w;
+    w = solo(ps, function (x) { return x.c[5] + x.c[5] / x.g / 100; }, false, function (v) { return v >= 4; });
+    if (w) award(w, "Abo auf Platz 5", "bad", [
+      "{n}× Letzter in einem einzelnen Spiel, das sind {pct} % seiner Spiele. Platz 5 hat schon seinen Namen auf dem Klingelschild.",
+      "{n}-mal der wenigste Schaden im ganzen Team. Selbst die Vasallen haben Mitleid mit ihm.",
+      "{n}× Platz 5. Wenn es im Abgrund einen Keller gibt, hat er den Zweitschlüssel.",
+      "{n}× ganz unten im Schaden ({pct} % seiner Spiele). Die Gegner haben ihn vermutlich gar nicht bemerkt."],
+      { n: w.x.c[5], pct: Math.round(w.x.c[5] / w.x.g * 100) }, 70);
+    w = solo(ps, function (x) { return x.c[2] + x.c[2] / x.g / 100; }, false, function (v) { return v >= 4; });
+    if (w) award(w, "Ewiger Zweiter", "ice", [
+      "{n}× Platz 2 in einem Spiel. Immer knapp hinter dem Ersten, wie ein Schatten mit Minderwertigkeitskomplex.",
+      "{n}-mal Silber. Gold kennt er nur von hinten.",
+      "{n}× Zweiter. Bei Olympia gäbe es dafür eine Medaille, hier gibt es nur ein Schulterklopfen."], { n: w.x.c[2] }, 44);
+    w = solo(ps, function (x) { return x.c[1] + x.c[1] / x.g / 100; }, false, function (v) { return v >= 4; });
+    if (w) award(w, "Abräumer", "gold", [
+      "{n}× den meisten Schaden im Team. Drückt die Tasten, als hätte er sie selbst bezahlt.",
+      "{n}-mal Platz 1 in einem Spiel. Der Rest vom Team ist Statist in seinem Film.",
+      "{n}× Erster im Schaden. Haut rein wie die Nebenkostenabrechnung."], { n: w.x.c[1] }, 47);
+    w = solo(ps, function (x) { return x.jump + x.jump / x.g / 100; }, false, function (v) { return v >= 3; });
+    if (w) award(w, "Fahrstuhl", "ice", [
+      "{n}× zwischen zwei Spielen um mindestens 3 Plätze gesprungen. Erst Held, dann Lappen, dann wieder Held.",
+      "{n}-mal vom Podest direkt in den Keller oder andersrum. Mit dem fährt man Achterbahn ohne Bügel.",
+      "{n} wilde Sprünge von einem Spiel aufs nächste. Nicht mal er weiß vorher, welcher von beiden heute spielt."], { n: w.x.jump }, 41);
+    w = solo(ps.filter(function (x) { return x.n4 >= 4 && x.n13 >= 8; }), function (x) { return x.s13 / x.n13 - x.s4 / x.n4; }, false, function (v) { return v >= 0.8; });
+    if (w) award(w, "Spätzünder", "good", [
+      "Spiel 1 bis 3 im Schnitt Platz {a}, im letzten Spiel Platz {b}. Wacht erst auf, wenn's schon brennt.",
+      "Im vierten Spiel im Schnitt Platz {b}, davor nur {a}. Braucht drei Spiele zum Warmwerden.",
+      "Bis Spiel 3 Platz {a}, dann plötzlich {b}. Springt an wie ein alter Diesel im Januar: spät, aber dann richtig."],
+      { a: d1(w.x.s13 / w.x.n13), b: d1(w.x.s4 / w.x.n4) }, 49);
+    w = solo(ps.filter(function (x) { return x.n4 >= 4 && x.n1 >= 4; }), function (x) { return x.s4 / x.n4 - x.s1 / x.n1; }, false, function (v) { return v >= 0.8; });
+    if (w) award(w, "Strohfeuer", "bad", [
+      "Im ersten Spiel im Schnitt Platz {a}, im vierten nur noch {b}. Der Akku hält genau ein Spiel.",
+      "Startet mit Platz {a} wie eine Silvesterrakete und landet im vierten Spiel bei {b}. Kurz hell, dann nur noch Rauch.",
+      "Spiel 1: Platz {a}. Spiel 4: Platz {b}. Ab der Halbzeit spielt nur noch seine Pappfigur."],
+      { a: d1(w.x.s1 / w.x.n1), b: d1(w.x.s4 / w.x.n4) }, 51);
+    w = solo(ps.filter(function (x) { return x.g >= 12; }), function (x) { var m = x.sum / x.g; return Math.sqrt(Math.max(0, x.sq / x.g - m * m)); }, true, function (v) { return v <= 1.2; });
+    if (w) {
+      var mode = 1; for (var q = 2; q <= 5; q++) if (w.x.c[q] > w.x.c[mode]) mode = q;
+      award(w, "Schweizer Uhrwerk", "ice", [
+        "In {n} Spielen fast immer um Platz {m} herum. Berechenbarer als die Deutsche Bahn, nur pünktlicher.",
+        "{n} Spiele, kaum Ausreißer, meistens Platz {m}. Ein Mann wie ein Aktenordner.",
+        "Schwankt in {n} Spielen so wenig, dass man seinen Platz vorher auf einen Zettel schreiben kann: Platz {m}."], { n: w.x.g, m: mode }, 28);
+    }
+    w = solo(ps, function (x) { return x.late; }, false, function (v) { return v >= 1; });
+    if (w) award(w, "Abschlussschwäche", "bad", [
+      "{nx} war er nach Spiel 3 noch sicher und hat sich die Mimik im letzten Spiel doch noch geholt. Elfmeter aufs leere Tor verschossen.",
+      "{nx} bis kurz vor Schluss gerettet und dann doch in der Tonne gelandet. Vor der Ziellinie über die eigenen Schnürsenkel gestolpert.",
+      "{nx} im letzten Spiel noch an allen vorbei nach unten gerauscht. Ein Comeback, nur in die falsche Richtung."],
+      { nx: w.x.late === 1 ? "Einmal" : w.x.late + "-mal" }, 78);
+    /* Glücksrad: was er wie oft gezogen hat */
+    var rAt = (rounds || []).map(function (r) { return r.at; }).sort();
+    var past = /^s\d+$/.test(mrange || "");
+    var sTo = past && rAt.length ? new Date(Date.parse(rAt[rAt.length - 1]) + 2 * 864e5).toISOString() : "";
+    var sf = best ? S.strafen.slice() : S.strafen.filter(function (x) { return rAt.length && x.at >= rAt[0] && (!sTo || x.at <= sTo); });
+    sf = sf.filter(function (x) { return byId[x.who]; });
+    var SP = {}, pair = {};
+    sf.forEach(function (x) {
+      var o = SP[x.who] || (SP[x.who] = { id: x.who, n: 0, ev: 0, teufel: [], kinds: {} });
+      o.n++;
+      if (x.ev) { o.ev++; o.kinds[EV_TAG[x.ev] || x.ev] = 1; if (x.ev === "teufel") o.teufel.push(x.label); }
+      var k = x.who + "|" + x.label; pair[k] = (pair[k] || 0) + 1;
+    });
+    var spl = Object.keys(SP).map(function (k) { return SP[k]; });
+    var pairs = Object.keys(pair).map(function (k) { return { id: k.split("|")[0], label: k.slice(k.indexOf("|") + 1), n: pair[k] }; });
+    w = solo(pairs, function (x) { return x.n; }, false, function (v) { return v >= 2; });
+    if (w) {
+      var lab = w.x.label.trim(), short = lab.length <= 12 ? lab : lab.split(/\s+/)[0];
+      short = short.charAt(0).toUpperCase() + short.slice(1);
+      award(w, short + "-Spezialist", "bad", [
+        "Hat „{l}“ schon {n}× am Rad gezogen. Das Rad kennt seine Lieblingsspeise.",
+        "{n}× „{l}“. Langsam sollte es dafür ein Zertifikat geben.",
+        "„{l}“ kam {n}× bei ihm raus. Andere haben ein Hobby, er hat das."], { l: lab, n: w.x.n }, 63);
+    }
+    w = solo(spl, function (x) { return x.teufel.length; }, false, function (v) { return v >= 1; });
+    if (w) award(w, "Teufelsrad-Opfer", "bad", [
+      "Das Teufelsrad hat ihn {nx} erwischt: {l}. Wenn die Seite rot wird, schauen alle sofort zu ihm.",
+      "{nx} Teufelsrad ({l}). Das Rad wird rot, und er wird blass.",
+      "Vom Teufelsrad {nx} rausgepickt: {l}. Er hat da inzwischen eine Kundenkarte."],
+      { nx: xTimes(w.x.teufel.length), l: w.x.teufel.join(", ") }, 84);
+    w = solo(spl, function (x) { return x.ev; }, false, function (v) { return v >= 2; });
+    if (w) award(w, "Event-Magnet", "bad", [
+      "{n} Strafen aus einem Event ({k}). Wenn das Rad durchdreht, ist er garantiert dran.",
+      "Bei {n} seiner Strafen hat ein Event zugeschlagen ({k}). Die zehn Prozent haben sich auf ihn eingeschossen."],
+      { n: w.x.ev, k: Object.keys(w.x.kinds).join(", ") }, 55);
+    w = solo(spl, function (x) { return x.n; }, false, function (v) { return v >= 5; });
+    if (w) award(w, "Dreh-Junkie", "ice", [
+      "{n}× am Rad gedreht. Der Drehen-Knopf hat schon eine Delle in Form seines Daumens.",
+      "{n} Drehungen. Verbringt mehr Zeit am Rad als im Spiel.",
+      "{n}× am Rad. Jeder Glücksrad-Moderator wäre stolz auf ihn."], { n: w.x.n }, 26);
+    /* aus den Spieldaten (Blitz/Riot) */
+    var mg = statData(statMatches(mrange || (best ? "all" : "season"))).filter(function (r) { return r.n >= 5 && byId[r.p.id]; });
+    mg.forEach(function (r) {
+      r.id = r.p.id;
+      var cs = 0; r.g.forEach(function (it) { cs += it.x.cs || 0; }); r.cs = r.n ? cs / r.n : 0;
+      r.mim = byId[r.id] ? byId[r.id].mimiks : 0;
+    });
+    function dt(m) { return fmtDate(m.at); }
+    function avgOther(key, id) { var o = mg.filter(function (x) { return x.id !== id; }); return o.length ? o.reduce(function (s0, x) { return s0 + x[key]; }, 0) / o.length : 0; }
+    w = solo(mg, function (x) { return x.d; }, true);
+    if (w) award(w, "Brötchenholer", "ice", [
+      "Stirbt nur {d}× pro Spiel, die anderen im Schnitt {o}×. Wahrscheinlich, weil er beim Teamfight gerade Brötchen holt.",
+      "{d} Tode pro Spiel, der Rest liegt bei {o}. Wo es knallt, ist er zufällig gerade auf Klo.",
+      "{d} Tode pro Spiel statt {o} wie die anderen. Steht beim Fight so weit hinten, dass er schon im eigenen Brunnen wohnt."],
+      { d: d1(w.x.d), o: d1(avgOther("d", w.x.id)) }, 37);
+    w = solo(mg.filter(function (x) { return x.maxD; }), function (x) { return x.maxD.x.d; }, false, function (v) { return v >= 12; });
+    if (w) award(w, "Graustufen-Fan", "bad", [
+      "{d} Tode in einem einzigen Spiel mit {c} am {t}. Hat mehr Grau gesehen als ein Fernseher von 1960.",
+      "{d}× gestorben in einem Spiel ({c}, {t}). Der Respawn-Timer kennt ihn beim Vornamen.",
+      "Rekord: {d} Tode mit {c} am {t}. Die Gegner hatten ihn fest als Bonus-Gold eingeplant."],
+      { d: w.x.maxD.x.d, c: champName(w.x.maxD.x.c), t: dt(w.x.maxD.m) }, 58);
+    w = solo(mg, function (x) { return x.a; }, false, function (v, x) { return x.a >= 2.5 * Math.max(1, x.k); });
+    if (w) award(w, "Vorlagengeber", "good", [
+      "{a} Assists, aber nur {k} Kills pro Spiel. Legt auf, die anderen schießen die Tore.",
+      "Macht die Drecksarbeit: {a} Assists pro Spiel. Seine Kills zählt man an einer Hand ({k}).",
+      "{a} Assists pro Spiel. Assistent der Geschäftsführung, nur ohne Gehaltserhöhung."], { a: d1(w.x.a), k: d1(w.x.k) }, 39);
+    w = solo(mg, function (x) { return x.cs; }, false, function (v) { return v >= 25; });
+    if (w) award(w, "Landwirt", "ice", [
+      "Im Schnitt {cs} Vasallen pro Spiel. Im ARAM! Hat wohl Farming Simulator verwechselt.",
+      "{cs} Vasallen pro Spiel. Wenn keiner kämpft, erntet er halt.",
+      "{cs} Vasallen pro Spiel. Der Bauernverband möchte ihn kennenlernen."], { cs: Math.round(w.x.cs) }, 33);
+    w = solo(mg.filter(function (x) { return x.fav; }), function (x) { return x.fav.n; }, false, function (v) { return v >= 3; });
+    if (w) award(w, champName(w.x.fav.c) + "-Magnet", "ice", [
+      "{c} kam {n}× zu ihm. Die zwei sind quasi verheiratet.",
+      "{n}× {c}. Riot schickt ihm den mittlerweile im Abo.",
+      "{c} in {n} Spielen. Langsam wird das eine feste Beziehung."], { c: champName(w.x.fav.c), n: w.x.fav.n }, 35);
+    w = solo(mg.filter(function (x) { return x.n >= 8 && x.nc >= 6; }), function (x) { return x.nc / x.n; });
+    if (w) award(w, "Wundertüte", "ice", [
+      "{nc} verschiedene Champions in {n} Spielen. Man weiß nie, was aus dieser Tüte rauskommt.",
+      "In {n} Spielen {nc} verschiedene Champions. Hatte jeden schon mal in der Hand, aber keinen richtig."], { nc: w.x.nc, n: w.x.n }, 24);
+    w = solo(mg, function (x) { return x.dmg; });
+    var dmgTop = w ? w.x.id : "";
+    if (w) award(w, "Schadensmaschine", "gold", [
+      "Im Schnitt {dmg} Schaden pro Spiel. Wenn er drückt, wackelt die Brücke.",
+      "{dmg} Schaden pro Spiel. Die Gegner haben ihn als Albtraum abgespeichert.",
+      "{dmg} Schaden pro Spiel. Sogar der Brunnen hat Angst vor ihm."], { dmg: fmtDmg(Math.round(w.x.dmg)) }, 45);
+    w = solo(mg.filter(function (x) { return x.id !== dmgTop; }), function (x) { return x.dmg; }, true);
+    if (w) award(w, "Wattebausch", "bad", [
+      "Nur {dmg} Schaden pro Spiel, die anderen machen im Schnitt {o}. Kämpft mit Wattebäuschchen.",
+      "{dmg} Schaden pro Spiel, der Rest schafft {o}. Die Gegner dachten, es zieht ein bisschen.",
+      "{dmg} Schaden pro Spiel statt {o} wie die anderen. Streichelt die Gegner eher, als dass er sie haut."],
+      { dmg: fmtDmg(Math.round(w.x.dmg)), o: fmtDmg(Math.round(avgOther("dmg", w.x.id))) }, 43);
+    w = solo(mg.filter(function (x) { return x.best; }), function (x) { return x.best.x.dmg; });
+    if (w) award(w, "Sternstunde", "gold", [
+      "{dmg} Schaden in einem einzigen Spiel mit {c} am {t}. Davon erzählt er noch seinen Enkeln.",
+      "Sein Meisterwerk: {dmg} Schaden mit {c} ({t}). Seitdem jagt er diesem Gefühl hinterher.",
+      "{dmg} Schaden mit {c} am {t}. Der Gegner hat danach das Spiel deinstalliert."],
+      { dmg: fmtDmg(w.x.best.x.dmg), c: champName(w.x.best.x.c), t: dt(w.x.best.m) }, 53);
+    var wrPool = mg.filter(function (x) { return x.n >= 8; });
+    w = solo(wrPool, function (x) { return x.wr; });
+    var wrTop = w ? w.x.id : "";
+    if (w && w.v >= 0.5) award(w, "Glücksbringer", "good", [
+      "Mit ihm im Team gewinnt ihr {wr} % der Spiele. Sollte man vor jedem Spiel einmal anfassen.",
+      "{wr} % Siege, wenn er dabei ist. Ein Hufeisen mit Headset."], { wr: Math.round(w.v * 100) }, 34);
+    w = solo(wrPool.filter(function (x) { return x.id !== wrTop; }), function (x) { return x.wr; }, true);
+    if (w && w.v < 0.5) award(w, "Pechvogel", "bad", [
+      "Nur {wr} % Siege, wenn er dabei ist. Eine schwarze Katze mit Headset.",
+      "{wr} % Siegquote. Wenn er ins Spiel kommt, packt das Glück die Koffer.",
+      "{wr} % Siege. Spiegel zerbrochen, unter der Leiter durch und dann noch auf Suchen gedrückt."], { wr: Math.round(w.v * 100) }, 46);
+    w = solo(mg, function (x) { return x.bestW; }, false, function (v) { return v >= 4; });
+    if (w) award(w, "Heißer Lauf", "good", [
+      "{n} Siege am Stück. Wer neben ihm sitzt, sollte still sein und mitfeiern.",
+      "{n} Siege in Folge. Läuft bei ihm wie geschmiert."], { n: w.x.bestW }, 31);
+    w = solo(mg, function (x) { return x.bestL; }, false, function (v) { return v >= 4; });
+    if (w) award(w, "Im freien Fall", "bad", [
+      "{n} Niederlagen am Stück. Irgendwann ist auch der tiefste Keller zu Ende.",
+      "{n} Niederlagen in Folge. Der Fallschirm liegt noch zu Hause im Schrank."], { n: w.x.bestL }, 40);
+    w = solo(mg.filter(function (x) { return x.mim >= 2; }), function (x) { return x.kda; }, false, function (v) { return v >= 2.5; });
+    if (w) award(w, "Papiertiger", "bad", [
+      "KDA von {kda}. Auf dem Papier ein Profi, in der Rangliste {m} Mimiks.",
+      "Sieht in der Statistik aus wie ein Pro ({kda} KDA) und sitzt trotzdem {m}× in der Tonne.",
+      "{kda} KDA und {m} Mimiks. Schöne Zahlen fürs Foto, hilft halt nicht."], { kda: d1(w.x.kda), m: w.x.mim }, 57);
     cand.sort(function (a, b) { return b.prio - a.prio; });
+    var usedT = {};
     cand.forEach(function (c) {
       var l = out.get(c.id) || [];
-      if (l.length < 3 && !l.some(function (x) { return x[0] === c.t[0]; })) { l.push(c.t); out.set(c.id, l); }
+      if (usedT[c.t[0]] || l.length >= 4) return;
+      usedT[c.t[0]] = 1; l.push(c.t); out.set(c.id, l);
     });
     return out;
   }
@@ -8622,7 +8957,7 @@ html.locked, html.locked body { overflow: hidden; }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 
   /* a tab that stays open for hours keeps old code: look for a newer version and offer (or do) a reload */
-  var BUILD = "2026-12-07a";
+  var BUILD = "2026-12-14a";
   (function () {
     if (!/github\.io$/.test(location.hostname) || !window.fetch) return;
     var bar = null, busy = false;
