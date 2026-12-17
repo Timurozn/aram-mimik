@@ -950,6 +950,21 @@ th[aria-sort="descending"] .sort-btn, th[aria-sort="ascending"] .sort-btn { colo
 .ck[data-state="done"] .ck-label { color: var(--mute); text-decoration: line-through; text-decoration-color: var(--win); text-decoration-thickness: 2px; }
 .ck[data-state="done"] .ck-tag { color: var(--win); border: 1px solid var(--win); }
 .ck[data-undo="1"] .ck-btn:hover:not(:disabled) { background: var(--panel); }
+.ck { display: flex; align-items: center; gap: 6px; }
+.ck .ck-btn { flex: 1; min-width: 0; }
+.ck-del { flex: none; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--mute); font-size: 20px; line-height: 1; cursor: pointer; }
+.ck-del:hover { color: var(--blood); border-color: var(--blood); }
+.ck.extra .ck-label::after { content: "eigene"; margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ice); border: 1px solid rgba(10, 200, 185, .45); vertical-align: 2px; }
+.super-tools { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.sfin-row { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.sfin-row .eyebrow { margin: 0; }
+.sfin-row b { font-family: var(--f-display); font-size: clamp(20px, 3vw, 26px); color: var(--gold-hi); }
+.sfin-row b.muted { font-family: var(--f-body); font-size: 15px; color: var(--mute); font-weight: 600; }
+.super-tools form { display: flex; gap: 8px; flex-wrap: wrap; }
+.super-tools input { flex: 1 1 220px; min-width: 0; height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--abyss); color: var(--ink); padding: 0 12px; font-size: 16px; }
+.super-tools input:focus { outline: none; border-color: var(--gold); }
+.super-tools .btn { height: 44px; }
+.sadd-plus { font-size: 20px; font-weight: 800; margin-right: 2px; }
 .ck.final .ck-label { font-family: var(--f-display); font-weight: 700; color: var(--gold-hi); letter-spacing: .03em; }
 .ck.final[data-state="todo"] .ck-tag { color: var(--gold); border: 1px solid var(--gold); }
 .ck.final[data-state="done"] .ck-label { color: var(--mute); }
@@ -1802,8 +1817,8 @@ html.locked, html.locked body { overflow: hidden; }
     <div class="tb-txt"><b>Testmodus</b> Probier alles aus – nichts wird gespeichert oder geteilt. Beim Beenden ist alles wieder wie vorher.</div>
     <div class="tb-actions">
       <button class="btn ghost tb-btn" type="button" data-prev="duel">1 gegen 1 ansehen</button>
-      <button class="btn ghost tb-btn" type="button" data-prev="reveal">Saisonfinale ansehen</button>
-      <button class="btn ghost tb-btn" type="button" data-prev="end">Rangliste beenden testen</button>
+      <button class="btn ghost tb-btn" type="button" data-prev="reveal">Staffelfinale ansehen</button>
+      <button class="btn ghost tb-btn" type="button" data-prev="end">Staffel beenden testen</button>
       <button class="btn ghost tb-btn" type="button" data-prev="shame">Schandplatz ansehen</button>
       <button class="btn ghost tb-btn" type="button" data-prev="blitz">Geblitzt ansehen</button>
       <button class="btn tb-btn" type="button" id="test-exit">Testmodus beenden</button>
@@ -1928,7 +1943,7 @@ html.locked, html.locked body { overflow: hidden; }
     <div class="ranking">
       <div class="rank-top">
         <div class="seg" id="rank-seg" role="group" aria-label="Ansicht">
-          <button type="button" class="seg-btn" data-rv="aktuell" aria-pressed="true">Rangliste</button>
+          <button type="button" class="seg-btn" data-rv="aktuell" aria-pressed="true">Staffel</button>
           <button type="button" class="seg-btn" data-rv="best" aria-pressed="false">Bestenliste</button>
         </div>
         <span class="eyebrow" id="season-label"></span>
@@ -1983,11 +1998,11 @@ html.locked, html.locked body { overflow: hidden; }
 
       <div class="panel end-season" id="end-season">
         <div>
-          <h2>Rangliste beenden</h2>
-          <p>Wer 10 Mimiks in den wenigsten Runden schafft, macht die Super-Mimik. Alle Runden wandern in die Bestenliste, danach startet die Rangliste bei null.</p>
+          <h2>Staffel beenden</h2>
+          <p>Wer 10 Mimiks in den wenigsten Runden schafft, macht die Super-Mimik. Alle Runden wandern in die Bestenliste, danach startet die nächste Staffel bei null.</p>
           <p class="warn" id="es-warn"></p>
         </div>
-        <button class="btn danger" id="end-season-btn" type="button">Rangliste beenden</button>
+        <button class="btn danger" id="end-season-btn" type="button">Staffel beenden</button>
         <button class="btn primary" id="duel-resume" type="button" hidden>Zum Duell</button>
       </div>
       <p class="note" id="mode-note"></p>
@@ -1997,7 +2012,7 @@ html.locked, html.locked body { overflow: hidden; }
   <section class="view" id="view-statistik" role="tabpanel" aria-labelledby="tab-statistik" hidden>
     <div class="stats">
       <div class="st-range" id="st-range" role="group" aria-label="Zeitraum">
-        <button type="button" data-r="today">Heute</button><button type="button" data-r="season">Diese Rangliste</button><button type="button" data-r="all">Alle Zeiten</button>
+        <button type="button" data-r="today">Heute</button><button type="button" data-r="season">Diese Staffel</button><button type="button" data-r="all">Alle Zeiten</button>
       </div>
       <div class="cards three" id="st-cards"></div>
       <div class="panel st-shame" id="st-shame" hidden></div>
@@ -2055,23 +2070,28 @@ html.locked, html.locked body { overflow: hidden; }
         <div>
           <div class="eyebrow">Die Strafe aller Strafen</div>
           <h2 class="super-title">Super-Mimik</h2>
-          <p class="super-sub">Alle Mimiks, die es je gab, der Reihe nach. Jede erledigte Mimik abhaken, dann ist die nächste dran. Zum Schluss: Flasche sitzen.</p>
+          <p class="super-sub">Alle Mimiks, die es je gab, der Reihe nach. Jede erledigte Mimik abhaken, dann ist die nächste dran. <span id="super-fin-sub">Zum Schluss: Handküssen.</span></p>
           <div class="progress" id="progress"><div class="pbar"><span id="pbar"></span></div><span class="count" id="pcount">0 / 0</span></div>
         </div>
       </div>
       <div class="panel super-who" id="super-who"></div>
       <div class="panel stip" id="stip" hidden>
-        <div class="stip-h"><h2 id="stip-title">Saison-Tipp</h2><p class="note">Jeder tippt einmal pro Rangliste. Danach ist der Tipp fest und lässt sich nicht mehr ändern.</p></div>
+        <div class="stip-h"><h2 id="stip-title">Staffel-Tipp</h2><p class="note">Jeder tippt einmal pro Staffel. Danach ist der Tipp fest und lässt sich nicht mehr ändern.</p></div>
         <div class="stip-grid" id="stip-grid"></div>
         <div class="stip-sum" id="stip-sum"></div>
         <div class="stip-past" id="stip-past"></div>
       </div>
       <div class="panel"><ol class="check-list" id="check-list"></ol></div>
+      <div class="panel super-tools" id="super-tools">
+        <div class="sfin-row"><span class="eyebrow" id="sfin-k">Finale</span><b id="sfin-label"></b><button type="button" class="btn ghost" id="sfin-edit">Ändern</button></div>
+        <form id="sfin-form" hidden autocomplete="off"><input id="sfin-in" maxlength="60" placeholder="Letzte Super-Mimik dieser Staffel" aria-label="Letzte Super-Mimik dieser Staffel"><button class="btn" type="submit">Speichern</button><button class="btn ghost" type="button" id="sfin-cancel">Abbrechen</button></form>
+        <form id="sadd-form" autocomplete="off"><input id="sadd-in" maxlength="60" placeholder="Eigene Mimik dazuschreiben" aria-label="Eigene Mimik dazuschreiben"><button class="btn ghost" type="submit"><span class="sadd-plus">+</span> Hinzufügen</button></form>
+      </div>
       <div class="super-foot">
         <p class="super-ex" id="super-ex"></p>
         <button class="btn ghost" id="super-reset" type="button">Liste zurücksetzen</button>
       </div>
-      <p class="note">Die Liste kommt automatisch aus dem Glücksrad: jede Option einmal, auch die mit Anzahl 0. Alles mit „doppelt" im Namen bleibt draußen. Neue Optionen kommen von selbst dazu. Ein Haken lässt sich zurücknehmen, indem man den zuletzt abgehakten Punkt nochmal antippt.</p>
+      <p class="note">Die Liste kommt automatisch aus dem Glücksrad: jede Option einmal, auch die mit Anzahl 0. Alles mit „doppelt" im Namen bleibt draußen. Neue Optionen kommen von selbst dazu. Eigene Mimiks kommen mit „+ Hinzufügen“ dazu, und das Finale legt ihr pro Staffel selbst fest. Ein Haken lässt sich zurücknehmen, indem man den zuletzt abgehakten Punkt nochmal antippt.</p>
     </div>
   </section>
 </div>
@@ -2099,7 +2119,7 @@ html.locked, html.locked body { overflow: hidden; }
   <div class="fight-call" id="fight-call" aria-live="assertive"></div>
 </div>
 
-<div class="finale" id="finale" hidden role="dialog" aria-modal="true" aria-label="Saisonfinale">
+<div class="finale" id="finale" hidden role="dialog" aria-modal="true" aria-label="Staffelfinale">
   <div class="fn-prog" id="fn-prog"></div>
   <div class="embers" id="fn-embers" aria-hidden="true"></div>
   <div class="fn-stage" id="fn-stage" aria-live="polite"></div>
@@ -2443,7 +2463,7 @@ html.locked, html.locked body { overflow: hidden; }
   function lsBody() {
     return { players: S.players, wheel: S.wheel, rounds: S.rounds, superDone: S.superDone, games: S.games, doppelt: S.doppelt,
       seasons: S.seasons, superWho: S.superWho, superNames: S.superNames, superSince: S.superSince,
-      matches: S.matches, roundMatches: S.roundMatches, riotProxy: S.riotProxy, tipps: S.tipps, strafen: S.strafen, duell: S.duell, stips: S.stips };
+      matches: S.matches, roundMatches: S.roundMatches, riotProxy: S.riotProxy, tipps: S.tipps, strafen: S.strafen, duell: S.duell, stips: S.stips, superFin: S.superFin };
   }
   function live() { return S.mode === "db" && !S.test; }
   function lsSaveNow() {
@@ -2462,6 +2482,20 @@ html.locked, html.locked body { overflow: hidden; }
     }, 250);
   }
   function playerBody(p) { return { name: p.name, order: p.order, p: p.p.map(function (x) { return x || 0; }), avatar: p.avatar || "", dbl: !!p.dbl, riot: (p.riot || []).slice() }; }
+  function finBody() { return JSON.parse(JSON.stringify(S.superFin || {})); }
+  function normFin(o) {
+    var out = {};
+    if (!o || typeof o !== "object") return out;
+    Object.keys(o).forEach(function (k) {
+      if (!/^s\d+$/.test(k) || !o[k] || typeof o[k] !== "object") return;
+      var c = {};
+      if (typeof o[k].last === "string") c.last = o[k].last.slice(0, 60);
+      c.extra = (Array.isArray(o[k].extra) ? o[k].extra : Object.keys(o[k].extra || {}).map(function (x) { return o[k].extra[x]; }))
+        .filter(function (x) { return x && x.id && x.label; }).map(function (x) { return { id: String(x.id), label: String(x.label).slice(0, 60) }; });
+      out[k] = c;
+    });
+    return out;
+  }
   function superBody() { return { done: S.superDone.slice(), who: S.superWho.slice(), names: S.superNames.slice(), since: S.superSince || "" }; }
   function wheelBody() { return { items: S.wheel.map(function (o) { return { id: o.id, label: o.label, count: o.count }; }) }; }
 
@@ -2562,7 +2596,7 @@ html.locked, html.locked body { overflow: hidden; }
       superWho: strList(d.superWho), superNames: strList(d.superNames), superSince: String(d.superSince || ""),
       matches: (function () { var o = {}; if (d.matches && typeof d.matches === "object") Object.keys(d.matches).forEach(function (k) { o[k] = normMatch(d.matches[k], k); }); return o; })(),
       roundMatches: toArr(d.roundMatches).map(function (x) { return x ? String(x) : ""; }), riotProxy: String(d.riotProxy || ""), tipps: normTipps(d.tipps),
-      strafen: toArr(d.strafen).filter(Boolean).map(normStrafe), duell: normDuell(d.duell), stips: normStips(d.stips)
+      strafen: toArr(d.strafen).filter(Boolean).map(normStrafe), duell: normDuell(d.duell), stips: normStips(d.stips), superFin: normFin(d.superFin)
     };
     return {
       players: DEFAULT_PLAYERS.map(function (n, i) { return { id: "p" + i, name: n, order: i, p: emptyP(), avatar: "" }; }),
@@ -2575,7 +2609,7 @@ html.locked, html.locked body { overflow: hidden; }
     S.players = d.players; S.wheel = d.wheel; S.rounds = d.rounds; S.superDone = d.superDone;
     S.games = d.games; S.doppelt = d.doppelt; S.seasons = d.seasons;
     S.superWho = d.superWho; S.superNames = d.superNames; S.superSince = d.superSince;
-    S.matches = d.matches || {}; S.roundMatches = d.roundMatches || []; S.riotProxy = d.riotProxy || ""; S.tipps = d.tipps || {}; S.strafen = d.strafen || []; S.duell = d.duell || null; S.stips = d.stips || {};
+    S.matches = d.matches || {}; S.roundMatches = d.roundMatches || []; S.riotProxy = d.riotProxy || ""; S.tipps = d.tipps || {}; S.strafen = d.strafen || []; S.duell = d.duell || null; S.stips = d.stips || {}; S.superFin = d.superFin || {};
   }
   function startLocal() {
     S.mode = "local";
@@ -2692,6 +2726,11 @@ html.locked, html.locked body { overflow: hidden; }
         S.superNames = strList(data.names);
         S.superSince = String(data.since || "");
       }
+      renderSuper();
+    }), fail);
+
+    DB.doc("super/finale").onSnapshot(guard("finale", function (snap) {
+      if (!dirty.has("super/finale")) S.superFin = normFin(snap.exists ? snap.data() : {});
       renderSuper();
     }), fail);
 
@@ -2899,16 +2938,34 @@ html.locked, html.locked body { overflow: hidden; }
     }
   }
 
+  /* Finale der Super-Mimik pro Staffel: die Liste, die während Staffel N abgearbeitet wird, endet mit FIN_DEF[N] – oder dem, was ihr eintragt */
+  var FIN_DEF = { 1: "Flasche sitzen", 2: "Flasche sitzen", 3: "Handküssen", 4: "Surströmming" };
+  if (!S.superFin) S.superFin = {};
+  function superNo() { return S.seasons.length + 1; }
+  function superCfg(no) { return S.superFin["s" + (no || superNo())] || {}; }
+  function superFinal(no) { var c = superCfg(no); return (typeof c.last === "string" ? c.last : FIN_DEF[no || superNo()] || "").trim(); }
   function superItems() {
-    var out = [], seen = {};
+    var out = [], seen = {}, no = superNo(), fin = superFinal(no), fk = fin.toLowerCase();
     S.wheel.forEach(function (o) {
       var l = o.label.trim(), k = l.toLowerCase();
-      if (!l || /doppelt/i.test(l) || isEventLabel(l) || /^flasche\s*sitzen$/i.test(l) || seen[k]) return;
+      if (!l || /doppelt/i.test(l) || isEventLabel(l) || seen[k] || k === fk) return;
       seen[k] = true;
       out.push({ id: o.id, label: l });
     });
-    out.push({ id: "flasche", label: "Flasche sitzen", fin: true });
+    /* Flasche sitzen ist immer dabei – als normale Mimik, nicht mehr als Finale */
+    if (!out.some(function (it) { return /^flasche/i.test(it.label); }) && !/^flasche/.test(fk)) out.push({ id: "flasche", label: "Flasche sitzen" });
+    (superCfg(no).extra || []).forEach(function (x) {
+      var l = x.label.trim(), k = l.toLowerCase();
+      if (!l || seen[k] || k === fk) return;
+      seen[k] = true;
+      out.push({ id: x.id, label: l, extra: true });
+    });
+    if (fin) out.push({ id: "fin" + no, label: fin, fin: true });
     return out;
+  }
+  function persistFin() {
+    if (S.mode === "local") lsSaveSoon();
+    else if (live()) queueWrite("super/finale", finBody, 0);
   }
 
   /* Event-Felder (Doppelt, 1 von 2, Teufelsrad) gibt es nur noch als Event, nicht als Feld im Rad */
@@ -3172,8 +3229,8 @@ html.locked, html.locked body { overflow: hidden; }
   function renderStrafen() {
     var sel = $("#sf-range"), grid = $("#sf-grid"), log = $("#sf-log");
     if (!sel) return;
-    var opts = [["season", "Diese Rangliste"]];
-    for (var i = S.seasons.length; i >= 1; i--) opts.push(["s" + i, "Rangliste " + i]);
+    var opts = [["season", "Diese Staffel"]];
+    for (var i = S.seasons.length; i >= 1; i--) opts.push(["s" + i, "Staffel " + i]);
     opts.push(["all", "Alle Zeiten"]);
     var oh = opts.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + "</option>"; }).join("");
     if (sel.dataset.h !== oh) { sel.dataset.h = oh; sel.innerHTML = oh; }
@@ -3581,7 +3638,7 @@ html.locked, html.locked body { overflow: hidden; }
     box.dataset.key = key;
     if (!S.superWho.length) {
       box.innerHTML = '<div class="sw-txt"><div class="eyebrow">Super-Mimik für</div><div class="sw-name muted">Noch offen</div>' +
-        '<div class="sw-since">Wird bestimmt, sobald im Reiter „Rangliste“ die Rangliste beendet wird. Wer 10 Mimiks in den wenigsten Runden schafft, ist dran.</div></div>';
+        '<div class="sw-since">Wird bestimmt, sobald im Reiter „Rangliste“ die Staffel beendet wird. Wer 10 Mimiks in den wenigsten Runden schafft, ist dran.</div></div>';
       return;
     }
     box.innerHTML = '<span class="av" aria-hidden="true"></span><div class="sw-txt"><div class="eyebrow">Super-Mimik für</div><div class="sw-name"></div><div class="sw-since"></div></div>' +
@@ -3628,7 +3685,7 @@ html.locked, html.locked body { overflow: hidden; }
   }
   function stipLine(no) {
     var r = stipResult(no); if (!r) return "";
-    return "Saison-Tipp richtig: " + (r.smR.length ? joinNames(r.smR.map(playerName)) : "keiner");
+    return "Staffel-Tipp richtig: " + (r.smR.length ? joinNames(r.smR.map(playerName)) : "keiner");
   }
   function renderStips() {
     var box = $("#stip"); if (!box) return;
@@ -3643,7 +3700,7 @@ html.locked, html.locked body { overflow: hidden; }
       S.players.map(function (p) { return p.id + p.name + (p.avatar ? p.avatar.length : 0); }).join(",")].join("|");
     if (box.dataset.sig === sig) return;
     box.dataset.sig = sig;
-    $("#stip-title").textContent = "Saison-Tipp · Rangliste " + no;
+    $("#stip-title").textContent = "Staffel-Tipp · Staffel " + no;
     var grid = $("#stip-grid");
     grid.textContent = "";
     var optP = S.players.map(function (q) { return '<option value="' + esc(q.id) + '">' + esc(q.name) + "</option>"; }).join("");
@@ -3681,12 +3738,12 @@ html.locked, html.locked body { overflow: hidden; }
     var cnt = {}, cntN = {}, n = 0;
     Object.keys(tips).forEach(function (pid) { n++; var t = tips[pid]; cnt[t.sm] = (cnt[t.sm] || 0) + 1; cntN[t.nm] = (cntN[t.nm] || 0) + 1; });
     function lst(o) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).map(function (id) { return "<b>" + esc(id === STIP_NONE ? "Niemand" : playerName(id)) + "</b> " + o[id] + "×"; }).join(" · "); }
-    $("#stip-sum").innerHTML = n ? n + " von " + S.players.length + " haben getippt. Super-Mimik: " + lst(cnt) + ". Keine Mimik: " + lst(cntN) + "." : "Noch hat keiner getippt. Am besten gleich am Anfang der Rangliste.";
+    $("#stip-sum").innerHTML = n ? n + " von " + S.players.length + " haben getippt. Super-Mimik: " + lst(cnt) + ". Keine Mimik: " + lst(cntN) + "." : "Noch hat keiner getippt. Am besten gleich am Anfang der Staffel.";
     /* closed Ranglisten with tips */
     var past = "";
     for (var k = S.seasons.length; k >= 1; k--) {
       var r = stipResult(k); if (!r) continue;
-      past += '<div class="pr"><h3>Rangliste ' + k + " · Auflösung</h3>" +
+      past += '<div class="pr"><h3>Staffel ' + k + " · Auflösung</h3>" +
         "Super-Mimik machte <b>" + esc(joinNames(r.names)) + "</b>: richtig getippt von " + (r.smR.length ? "<b>" + esc(joinNames(r.smR.map(playerName))) + "</b>" : "keinem") + " (" + r.smR.length + " von " + r.n + ").<br>" +
         "Ohne eine einzige Mimik blieb " + (r.zero.length ? "<b>" + esc(joinNames(r.zero.map(playerName))) + "</b>" : "<b>niemand</b>") + ": richtig getippt von " + (r.nmR.length ? "<b>" + esc(joinNames(r.nmR.map(playerName))) + "</b>" : "keinem") + ".</div>";
     }
@@ -3729,7 +3786,9 @@ html.locked, html.locked body { overflow: hidden; }
         li.className = "ck" + (it.fin ? " final" : "");
         li.dataset.id = it.id;
         li.innerHTML = '<button type="button" class="ck-btn"><span class="ck-num"></span><span class="ck-box">' + CHECK_SVG +
-          '</span><span class="ck-label"></span><span class="ck-tag"></span></button>';
+          '</span><span class="ck-label"></span><span class="ck-tag"></span></button>' +
+          (it.extra ? '<button type="button" class="ck-del" aria-label="Eigene Mimik entfernen">×</button>' : "");
+        if (it.extra) li.classList.add("extra");
       }
       existing.delete(it.id);
       if (list.children[i] !== li) list.insertBefore(li, list.children[i] || null);
@@ -3743,7 +3802,18 @@ html.locked, html.locked body { overflow: hidden; }
       btn.disabled = locked || !(isNext || canUndo);
       btn.setAttribute("aria-pressed", String(isDone));
       btn.setAttribute("aria-label", (i + 1) + ". " + it.label + (isDone ? ", erledigt" + (canUndo ? ", antippen zum Zurücknehmen" : "") : isNext ? ", jetzt dran, antippen zum Abhaken" : ", kommt später"));
+      var del = li.querySelector(".ck-del");
+      if (del) del.hidden = locked || isDone;
     });
+    var no = superNo(), fin = superFinal(no);
+    $("#super-fin-sub").textContent = fin ? "Zum Schluss: " + fin + "." : "Das Finale ist für diese Staffel noch offen.";
+    $("#sfin-k").textContent = "Finale · Staffel " + no;
+    var fl = $("#sfin-label");
+    fl.textContent = fin || "noch offen – hier festlegen";
+    fl.className = fin ? "" : "muted";
+    $("#sfin-edit").textContent = fin ? "Ändern" : "Festlegen";
+    $("#sfin-edit").disabled = locked || !!st.done["fin" + no];
+    $("#sadd-in").disabled = locked; $("#sadd-form").querySelector("button").disabled = locked;
     existing.forEach(function (el) { el.remove(); });
     var total = st.items.length;
     $("#pcount").textContent = st.count + " / " + total;
@@ -3755,6 +3825,18 @@ html.locked, html.locked body { overflow: hidden; }
   }
 
   $("#check-list").addEventListener("click", function (e) {
+    var del = e.target.closest(".ck-del");
+    if (del) {
+      if (S.readOnly) return;
+      var did = del.closest(".ck").dataset.id, cfg = S.superFin["s" + superNo()];
+      if (!cfg || !cfg.extra) return;
+      arm(del, "?", function () {
+        cfg.extra = cfg.extra.filter(function (x) { return x.id !== did; });
+        S.superDone = S.superDone.filter(function (x) { return x !== did; });
+        persistFin(); persistSuper(); renderSuper();
+      });
+      return;
+    }
     var btn = e.target.closest(".ck-btn");
     if (!btn || btn.disabled) return;
     var li = btn.closest(".ck"), id = li.dataset.id, st = superState();
@@ -3774,10 +3856,40 @@ html.locked, html.locked body { overflow: hidden; }
     var box = li.querySelector(".ck-box").getBoundingClientRect();
     var after = superState();
     if (after.next < 0) {
-      celebrate("Geschafft!", "Alle " + after.items.length + " Mimiks erledigt – Flasche gesessen.", "Super-Mimik", true);
+      celebrate("Geschafft!", "Alle " + after.items.length + " Mimiks erledigt – zum Schluss " + (superFinal() || "die letzte") + ".", "Super-Mimik", true);
     } else {
       FX.spark(box.left + box.width / 2, box.top + box.height / 2);
     }
+  });
+  function finCfg() { var k = "s" + superNo(); return S.superFin[k] || (S.superFin[k] = {}); }
+  $("#sfin-edit").addEventListener("click", function () {
+    $("#sfin-in").value = superFinal();
+    $("#sfin-form").hidden = false;
+    $("#sfin-in").focus();
+    $("#sfin-in").select();
+  });
+  $("#sfin-cancel").addEventListener("click", function () { $("#sfin-form").hidden = true; });
+  $("#sfin-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (S.readOnly) return;
+    var v = $("#sfin-in").value.replace(/\s+/g, " ").trim().slice(0, 60);
+    finCfg().last = v;
+    $("#sfin-form").hidden = true;
+    persistFin(); renderSuper();
+    if (v) Sound.stamp();
+  });
+  $("#sadd-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (S.readOnly) return;
+    var inp = $("#sadd-in"), v = inp.value.replace(/\s+/g, " ").trim().slice(0, 60);
+    if (!v) { inp.focus(); return; }
+    var k = v.toLowerCase();
+    if (superItems().some(function (it) { return it.label.toLowerCase() === k; })) { inp.value = ""; inp.placeholder = "„" + v + "“ steht schon auf der Liste"; return; }
+    var c = finCfg();
+    (c.extra || (c.extra = [])).push({ id: "x" + Date.now().toString(36) + uid().slice(0, 4), label: v });
+    inp.value = ""; inp.placeholder = "Eigene Mimik dazuschreiben";
+    persistFin(); renderSuper();
+    Sound.stamp();
   });
   $("#super-reset").addEventListener("click", function () {
     arm(this, "Wirklich zurücksetzen?", function () { S.superDone = []; persistSuper(); renderSuper(); });
@@ -5984,8 +6096,8 @@ html.locked, html.locked body { overflow: hidden; }
   function renderStats() {
     var body = $("#st-body");
     if (!body) return;
-    var rb = [["today", "Heute"], ["season", "Rangliste " + (S.seasons.length + 1) + " · läuft"]];
-    for (var sx = S.seasons.length; sx >= 1; sx--) rb.push(["s" + sx, "Rangliste " + sx]);
+    var rb = [["today", "Heute"], ["season", "Staffel " + (S.seasons.length + 1) + " · läuft"]];
+    for (var sx = S.seasons.length; sx >= 1; sx--) rb.push(["s" + sx, "Staffel " + sx]);
     rb.push(["all", "Alle Zeiten"]);
     if (!rb.some(function (x) { return x[0] === ST_RANGE; })) ST_RANGE = "all";
     var rbh = rb.map(function (x) { return '<button type="button" data-r="' + x[0] + '">' + x[1] + "</button>"; }).join("");
@@ -6013,7 +6125,7 @@ html.locked, html.locked body { overflow: hidden; }
     }
     var teamW = 0;
     ms.forEach(function (m) { var tm = ourTeam(m); if (tm !== null && m.p.some(function (x) { return x.tm === tm && x.w; })) teamW++; });
-    card(ST_RANGE === "today" ? "Spiele heute" : ST_RANGE === "season" ? "Spiele in dieser Rangliste" : /^s\d+$/.test(ST_RANGE) ? "Spiele in Rangliste " + ST_RANGE.slice(1) : "Gespeicherte Spiele", String(total), total ? teamW + (teamW === 1 ? " Sieg · " : " Siege · ") + (total - teamW) + (total - teamW === 1 ? " Niederlage" : " Niederlagen") : stored ? "In diesem Zeitraum gibt es noch keine Spiele" : "Bei den Punkten pro Spiel die Blitz-Seite einfügen");
+    card(ST_RANGE === "today" ? "Spiele heute" : ST_RANGE === "season" ? "Spiele in dieser Staffel" : /^s\d+$/.test(ST_RANGE) ? "Spiele in Staffel " + ST_RANGE.slice(1) : "Gespeicherte Spiele", String(total), total ? teamW + (teamW === 1 ? " Sieg · " : " Siege · ") + (total - teamW) + (total - teamW === 1 ? " Niederlage" : " Niederlagen") : stored ? "In diesem Zeitraum gibt es noch keine Spiele" : "Bei den Punkten pro Spiel die Blitz-Seite einfügen");
     /* fair comparison: averages per game, among players with at least 3 games when possible */
     var pool = rows.filter(function (r) { return r.n >= 3; });
     if (!pool.length) pool = rows;
@@ -6037,7 +6149,7 @@ html.locked, html.locked body { overflow: hidden; }
     $("#st-empty").hidden = !!rows.length;
     if (!rows.length) {
       $("#st-shame").hidden = true;
-      $("#st-empty").innerHTML = stored ? '<div class="st-empty">In diesem Zeitraum gibt es keine eingefügten Spiele' + (/^s\d+$/.test(ST_RANGE) ? ". Die Spieldaten aus Blitz gibt es erst seit Rangliste 2" : "") + '. Oben auf <b>Alle Zeiten</b> umschalten.</div>' : '<div class="st-empty">Noch keine Spieldaten. Auf der Seite <b>Punkte</b> bei Spiel 1 bis 4 die kopierte Spielseite aus Blitz einfügen, dann erscheinen hier Champions, Schaden, Kills und Tode für jeden.</div>';
+      $("#st-empty").innerHTML = stored ? '<div class="st-empty">In diesem Zeitraum gibt es keine eingefügten Spiele' + (/^s\d+$/.test(ST_RANGE) ? ". Die Spieldaten aus Blitz gibt es erst seit Staffel 2" : "") + '. Oben auf <b>Alle Zeiten</b> umschalten.</div>' : '<div class="st-empty">Noch keine Spieldaten. Auf der Seite <b>Punkte</b> bei Spiel 1 bis 4 die kopierte Spielseite aus Blitz einfügen, dann erscheinen hier Champions, Schaden, Kills und Tode für jeden.</div>';
     } else {
       function nCell(tot, avg) { return '<td class="st-n"><b>' + tot + "</b><small>Ø " + fx1(avg) + "</small></td>"; }
       rows.forEach(function (r) {
@@ -7318,7 +7430,7 @@ html.locked, html.locked body { overflow: hidden; }
   }
   function shameTitles(rows, rounds, best, mrange) {
     var out = new Map(), cand = [];
-    var scope = best ? "insgesamt" : "in dieser Rangliste";
+    var scope = best ? "insgesamt" : "in dieser Staffel";
     /* one title goes to at most two players; every player shows at most his three strongest titles */
     function give(list, label, cls, why, prio) {
       if (!list.length) return;
@@ -7676,7 +7788,7 @@ html.locked, html.locked body { overflow: hidden; }
   function renderRecords(rounds, rows, best) {
     var box = $("#records");
     box.textContent = "";
-    $("#rec-scope").textContent = best ? "alle Zeiten" : "diese Rangliste";
+    $("#rec-scope").textContent = best ? "alle Zeiten" : "diese Staffel";
     var rs = rounds.slice().sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
     var st = {}, bestR = null, worstR = null;
     rs.forEach(function (r) {
@@ -7729,14 +7841,14 @@ html.locked, html.locked body { overflow: hidden; }
     hall.textContent = "";
     if (!S.seasons.length) {
       var e = document.createElement("p"); e.className = "note";
-      e.textContent = "Noch leer. Wer die erste Rangliste als Schlechtester beendet, bekommt hier seinen Schandpokal.";
+      e.textContent = "Noch leer. Wer die erste Staffel als Schlechtester beendet, bekommt hier seinen Schandpokal.";
       hall.appendChild(e); return;
     }
     S.seasons.slice().reverse().forEach(function (x, i) {
       var c = document.createElement("div");
       c.className = "panel hall-card";
       c.innerHTML = '<div class="hall-pk" aria-hidden="true">' + emblemSVG(false) + '</div><div><div class="eyebrow"></div><div class="hall-name"></div><div class="hall-sub"></div></div>';
-      c.querySelector(".eyebrow").textContent = "Rangliste " + (S.seasons.length - i);
+      c.querySelector(".eyebrow").textContent = "Staffel " + (S.seasons.length - i);
       c.querySelector(".hall-name").textContent = (x.names.length ? x.names : x.who.map(playerName)).join(" & ");
       c.querySelector(".hall-sub").textContent = x.mimiks + (x.mimiks === 1 ? " Mimik" : " Mimiks") + " in " + x.runden + (x.runden === 1 ? " Runde" : " Runden") + " · " + fmtDate(x.at);
       hall.appendChild(c);
@@ -7751,8 +7863,8 @@ html.locked, html.locked body { overflow: hidden; }
     var cur = currentRounds();
     var vr = best ? S.rounds : past ? roundsOfSeason(past) : cur, mrange = best ? "all" : past ? "s" + past : "season";
     var pastS = past ? seasonList()[past - 1] : null;
-    var segH = '<button type="button" class="seg-btn" data-rv="aktuell">Rangliste ' + (S.seasons.length + 1) + "</button>";
-    for (var sx = S.seasons.length; sx >= 1; sx--) segH += '<button type="button" class="seg-btn" data-rv="s' + sx + '">Rangliste ' + sx + "</button>";
+    var segH = '<button type="button" class="seg-btn" data-rv="aktuell">Staffel ' + (S.seasons.length + 1) + "</button>";
+    for (var sx = S.seasons.length; sx >= 1; sx--) segH += '<button type="button" class="seg-btn" data-rv="s' + sx + '">Staffel ' + sx + "</button>";
     segH += '<button type="button" class="seg-btn" data-rv="best">Alle Zeiten</button>';
     var seg = $("#rank-seg");
     if (seg.dataset.h !== segH) { seg.dataset.h = segH; seg.innerHTML = segH; }
@@ -7774,9 +7886,9 @@ html.locked, html.locked body { overflow: hidden; }
     document.querySelectorAll("#rank-seg .seg-btn").forEach(function (bt) { bt.setAttribute("aria-pressed", String(bt.dataset.rv === S.rankView)); });
     $("#th-supers").hidden = !best;
     $("#season-label").textContent = best
-      ? S.seasons.length + (S.seasons.length === 1 ? " Rangliste abgeschlossen" : " Ranglisten abgeschlossen") + " · " + S.rounds.length + " Runden insgesamt"
-      : past ? "Rangliste " + past + " · beendet am " + fmtDate(pastS.at) + " · " + vr.length + (vr.length === 1 ? " Runde" : " Runden")
-      : "Rangliste " + (S.seasons.length + 1) + " · läuft · " + cur.length + (cur.length === 1 ? " Runde" : " Runden");
+      ? S.seasons.length + (S.seasons.length === 1 ? " Staffel abgeschlossen" : " Staffeln abgeschlossen") + " · " + S.rounds.length + " Runden insgesamt"
+      : past ? "Staffel " + past + " · beendet am " + fmtDate(pastS.at) + " · " + vr.length + (vr.length === 1 ? " Runde" : " Runden")
+      : "Staffel " + (S.seasons.length + 1) + " · läuft · " + cur.length + (cur.length === 1 ? " Runde" : " Runden");
     document.querySelectorAll("#rank-head th[data-k]").forEach(function (th) {
       th.setAttribute("aria-sort", th.dataset.k === key ? (dir < 0 ? "descending" : "ascending") : "none");
       var bt = th.querySelector(".sort-btn");
@@ -7831,7 +7943,7 @@ html.locked, html.locked body { overflow: hidden; }
       $("#r-top-s").textContent = maxM ? maxM + (maxM === 1 ? " Mimik" : " Mimiks") : "";
       if (past) {
         $("#r-top").textContent = (pastS.names.length ? pastS.names : pastS.who.map(playerName)).join(" & ") || "—";
-        $("#r-top-s").textContent = pastS.mimiks + " Mimiks · " + pastS.runden + " Runden in der Rangliste";
+        $("#r-top-s").textContent = pastS.mimiks + " Mimiks · " + pastS.runden + " Runden in der Staffel";
       } else if (!best) {
         var stp = seasonTop();
         if (stp.runs) { $("#r-top").textContent = joinNames(stp.top); $("#r-top-s").textContent = "10 Mimiks nach " + stp.runs + " Runden" + (stp.race.open ? " · andere können noch unterbieten" : " · steht fest"); }
@@ -7840,7 +7952,7 @@ html.locked, html.locked body { overflow: hidden; }
       if (best) {
         var maxS = Math.max.apply(null, rows.map(function (a) { return a.supers; }));
         $("#r-clean").textContent = maxS ? joinNames(rows.filter(function (a) { return a.supers === maxS; })) : "Noch keine";
-        $("#r-clean-s").textContent = maxS ? maxS + (maxS === 1 ? " Super-Mimik" : " Super-Mimiks") : "Kommt mit der ersten beendeten Rangliste";
+        $("#r-clean-s").textContent = maxS ? maxS + (maxS === 1 ? " Super-Mimik" : " Super-Mimiks") : "Kommt mit der ersten beendeten Staffel";
       } else {
         var minM = Math.min.apply(null, played.map(function (a) { return a.mimiks; }));
         $("#r-clean").textContent = joinNames(played.filter(function (a) { return a.mimiks === minM; }));
@@ -7848,10 +7960,10 @@ html.locked, html.locked body { overflow: hidden; }
       }
     } else {
       ["#r-best", "#r-top", "#r-clean"].forEach(function (x) { $(x).textContent = "—"; });
-      ["#r-best-s", "#r-top-s", "#r-clean-s"].forEach(function (x) { $(x).textContent = best ? "Erscheint nach der ersten Runde" : "Erscheint nach der ersten Runde dieser Rangliste"; });
+      ["#r-best-s", "#r-top-s", "#r-clean-s"].forEach(function (x) { $(x).textContent = best ? "Erscheint nach der ersten Runde" : "Erscheint nach der ersten Runde dieser Staffel"; });
     }
     $("#rank-note").textContent = best
-      ? "Bestenliste = alle Runden aller Ranglisten zusammen. Doppelte Mimiks zählen ×2."
+      ? "Bestenliste = alle Runden aller Staffeln zusammen. Doppelte Mimiks zählen ×2."
       : "Punkte % = erreichte Punkte von maximal möglichen (5 je Spiel). Mimik-Quote = Mimiks je Runde. Doppelte Mimiks zählen ×2. Spaltenköpfe antippen zum Sortieren.";
 
     var es = $("#end-season"), t = seasonTop();
@@ -7865,14 +7977,14 @@ html.locked, html.locked body { overflow: hidden; }
     }
     var locked = S.readOnly || S.mode === "init";
     $("#end-season-btn").disabled = locked || !cur.length || !t.top.length;
-    $("#es-warn").textContent = !cur.length ? "Diese Rangliste hat noch keine Runde." : !t.top.length ? "Noch hat niemand eine Mimik – es gibt nichts zu entscheiden." :
+    $("#es-warn").textContent = !cur.length ? "Diese Staffel hat noch keine Runde." : !t.top.length ? "Noch hat niemand eine Mimik – es gibt nichts zu entscheiden." :
       t.runs && t.race.open ? "Achtung: Noch nicht entschieden, es kann noch jemand schneller auf 10 kommen." : !t.runs ? "Noch hat keiner 10 Mimiks. Beendet ihr jetzt, macht sie wer die meisten Mimiks hat." : "";
     renderRace(best || !!past);
     if (!past && !best && S.duell) $("#es-warn").textContent = "Das Super-Mimik-Duell läuft (Best of 5). Weiter geht's mit dem Knopf rechts.";
     renderRecords(vr, rows, best);
     renderFoes(vr);
     renderTipStats(vr, best);
-    if (past) $("#rec-scope").textContent = "Rangliste " + past;
+    if (past) $("#rec-scope").textContent = "Staffel " + past;
     renderHall(best);
     renderHistoryList(best, vr);
     /* rounds arrive later than the wheel: refresh who is due to spin */
@@ -7884,13 +7996,13 @@ html.locked, html.locked body { overflow: hidden; }
   function renderHistoryList(best, cur) {
     var list = $("#hist");
     list.textContent = "";
-    $("#hist-title").textContent = best ? "Abgeschlossene Ranglisten" : "Verlauf";
+    $("#hist-title").textContent = best ? "Abgeschlossene Staffeln" : "Verlauf";
     if (best) {
       var seasons = S.seasons.slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; });
-      $("#hist-count").textContent = seasons.length + (seasons.length === 1 ? " Rangliste" : " Ranglisten");
+      $("#hist-count").textContent = seasons.length + (seasons.length === 1 ? " Staffel" : " Staffeln");
       if (!seasons.length) {
         var e0 = document.createElement("li");
-        e0.innerHTML = '<span class="note">Noch keine Rangliste beendet. Das geht unten im Reiter „Rangliste“.</span>';
+        e0.innerHTML = '<span class="note">Noch keine Staffel beendet. Das geht unten im Reiter „Rangliste“.</span>';
         list.appendChild(e0);
         return;
       }
@@ -7898,7 +8010,7 @@ html.locked, html.locked body { overflow: hidden; }
         var li = document.createElement("li");
         var nr = S.seasons.indexOf(x) + 1;
         li.innerHTML = '<div><div class="when"></div><div class="what">Super-Mimik: <b></b> · <span class="cnt"></span></div></div><span></span>';
-        li.querySelector(".when").textContent = "Rangliste " + nr + " · beendet am " + fmtDate(x.at);
+        li.querySelector(".when").textContent = "Staffel " + nr + " · beendet am " + fmtDate(x.at);
         li.querySelector(".what b").textContent = (x.names.length ? x.names : x.who.map(playerName)).join(" & ") || "—";
         li.querySelector(".cnt").textContent = x.mimiks + " Mimiks · " + x.runden + (x.runden === 1 ? " Runde" : " Runden");
         list.appendChild(li);
@@ -7909,7 +8021,7 @@ html.locked, html.locked body { overflow: hidden; }
     $("#hist-count").textContent = rounds.length + (rounds.length === 1 ? " Runde" : " Runden");
     if (!rounds.length) {
       var li0 = document.createElement("li");
-      li0.innerHTML = '<span class="note">Noch keine Runde in dieser Rangliste. Im Reiter „Punkte" Plätze eintragen und „Runde beenden" drücken.</span>';
+      li0.innerHTML = '<span class="note">Noch keine Runde in dieser Staffel. Im Reiter „Punkte" Plätze eintragen und „Runde beenden" drücken.</span>';
       list.appendChild(li0);
       return;
     }
@@ -7961,7 +8073,7 @@ html.locked, html.locked body { overflow: hidden; }
 
   /* ---------- Rangliste beenden ---------- */
   var CF_STEPS = [
-    { t: "Rangliste beenden?", y: "Ja, beenden" },
+    { t: "Staffel beenden?", y: "Ja, beenden" },
     { t: "Wirklich?", y: "Ja, wirklich" },
     { t: "Ganz sicher?", y: "Ganz sicher" },
     { t: "Letzte Chance.", y: "Jetzt beenden" }
@@ -7977,10 +8089,10 @@ html.locked, html.locked body { overflow: hidden; }
   function renderConfirm() {
     var st = CF_STEPS[cfStep];
     var texts = [
-      "Alle " + currentRounds().length + " Runden dieser Rangliste wandern in die Bestenliste. Danach startet die Rangliste bei null.",
+      "Alle " + currentRounds().length + " Runden dieser Staffel wandern in die Bestenliste. Danach startet die nächste Staffel bei null.",
       "Das lässt sich nicht rückgängig machen.",
       superPreview(),
-      "Ein letztes Mal tippen, dann ist die Rangliste beendet und die Super-Mimik steht fest."
+      "Ein letztes Mal tippen, dann ist die Staffel beendet und die Super-Mimik steht fest."
     ];
     $("#cf-title").textContent = st.t;
     $("#cf-text").textContent = texts[cfStep];
@@ -8060,7 +8172,7 @@ html.locked, html.locked body { overflow: hidden; }
     renderRanking(); renderSuper();
     showView("super");
     try { if (location.hash !== "#super") location.hash = "super"; } catch (e) {}
-    var sub = runs ? "10 Mimiks in nur " + runs + " Runden · Rangliste " + S.seasons.length : maxM + " Mimiks in Rangliste " + S.seasons.length;
+    var sub = runs ? "10 Mimiks in nur " + runs + " Runden · Staffel " + S.seasons.length : maxM + " Mimiks in Staffel " + S.seasons.length;
     var tipL = stipLine(S.seasons.length);
     if (tipL) { sub += " · " + tipL; if (skipFinale) skipFinale += " · " + tipL; }
     if (skipFinale) { openReveal(names, skipFinale, []); return; }
@@ -8100,18 +8212,18 @@ html.locked, html.locked body { overflow: hidden; }
       var id = a.p.id, f = fs[id] || {}, m = mdBy[id], rc = raceBy[id], facts = [];
       function add(score, n, txt, l, sub, rec) { facts.push({ score: score, n: n, txt: txt, l: l, s: sub || "", rec: !!rec }); }
       if (m) {
-        if (m.best) { var r1 = m.best.x.dmg === R.gDmg; add(r1 ? 100 : 42, m.best.x.dmg, null, "Schaden in einem Spiel", champName(m.best.x.c) + (r1 ? " · Saisonrekord" : ""), r1); }
-        if (m.maxK && m.maxK.x.k) { var r2 = m.maxK.x.k === R.gK; add(r2 ? 96 : 32, m.maxK.x.k, null, "Kills in einem Spiel", champName(m.maxK.x.c) + (r2 ? " · Saisonrekord" : ""), r2); }
+        if (m.best) { var r1 = m.best.x.dmg === R.gDmg; add(r1 ? 100 : 42, m.best.x.dmg, null, "Schaden in einem Spiel", champName(m.best.x.c) + (r1 ? " · Staffelrekord" : ""), r1); }
+        if (m.maxK && m.maxK.x.k) { var r2 = m.maxK.x.k === R.gK; add(r2 ? 96 : 32, m.maxK.x.k, null, "Kills in einem Spiel", champName(m.maxK.x.c) + (r2 ? " · Staffelrekord" : ""), r2); }
         if (m.maxD && m.maxD.x.d === R.gD) add(83, m.maxD.x.d, null, "Tode in einem Spiel", champName(m.maxD.x.c) + " · keiner starb öfter", true);
-        if (m.maxA && m.maxA.x.a === R.gA) add(74, m.maxA.x.a, null, "Assists in einem Spiel", champName(m.maxA.x.c) + " · Saisonrekord", true);
+        if (m.maxA && m.maxA.x.a === R.gA) add(74, m.maxA.x.a, null, "Assists in einem Spiel", champName(m.maxA.x.c) + " · Staffelrekord", true);
         if (m.n >= 3 && m.dmg === R.avg) add(90, Math.round(m.dmg), null, "Schaden im Schnitt", "pro Spiel · bester Wert", true);
         else add(22, Math.round(m.dmg), null, "Schaden im Schnitt", "pro Spiel");
-        if (m.n >= 3 && m.kda === R.kda) add(86, null, fx1(m.kda), "KDA", fx1(m.k) + " / " + fx1(m.d) + " / " + fx1(m.a) + " · beste der Saison", true);
+        if (m.n >= 3 && m.kda === R.kda) add(86, null, fx1(m.kda), "KDA", fx1(m.k) + " / " + fx1(m.d) + " / " + fx1(m.a) + " · beste der Staffel", true);
         if (m.fav && m.fav.n >= 2) add(m.fav.n >= 4 ? 48 : 28, null, m.fav.n + "×", champName(m.fav.c), "sein Lieblings-Champion");
       }
       if (!a.mimiks) add(92, 0, null, "Mimiks", "in " + a.runden + " Runden · weiße Weste", true);
       else add(52, a.mimiks, null, a.mimiks === 1 ? "Mimik" : "Mimiks", "in " + a.runden + " Runden" + (rc && rc.at10 ? " · 10 schon nach " + rc.at10 : ""));
-      if (a.runden >= 3 && a.pct === R.pct) add(88, null, Math.round(a.pct * 100) + " %", "der möglichen Punkte", "bester Schnitt der Saison", true);
+      if (a.runden >= 3 && a.pct === R.pct) add(88, null, Math.round(a.pct * 100) + " %", "der möglichen Punkte", "bester Schnitt der Staffel", true);
       if (f.streak >= 2) add(66 + f.streak, f.streak, null, "Mimiks am Stück", "längste Pechsträhne");
       if (f.duelW) add(76, null, f.duelW + "×", "1 gegen 1 gewonnen", "eiskalt im Duell");
       if (a.duelL) add(64, null, a.duelL + "×", "1 gegen 1 verloren", "Nerven wie Butter");
@@ -8171,7 +8283,7 @@ html.locked, html.locked body { overflow: hidden; }
   function finIntro(done) {
     var d = FIN.data, st = $("#fn-stage");
     var word = "RANGLISTE " + d.no;
-    st.innerHTML = '<div class="fi"><div class="fi-k">Die Saison ist vorbei</div><div class="fi-t">' + Array.prototype.map.call(word, function (ch, i) { return '<span style="animation-delay:' + (0.35 + i * 0.06).toFixed(2) + 's">' + (ch === " " ? "&nbsp;" : esc(ch)) + "</span>"; }).join("") +
+    st.innerHTML = '<div class="fi"><div class="fi-k">Die Staffel ist vorbei</div><div class="fi-t">' + Array.prototype.map.call(word, function (ch, i) { return '<span style="animation-delay:' + (0.35 + i * 0.06).toFixed(2) + 's">' + (ch === " " ? "&nbsp;" : esc(ch)) + "</span>"; }).join("") +
       '</div><div class="fi-s">Das Finale</div><div class="fi-st">' +
       [[d.runden, "Runden"], [d.spiele, "Spiele"], [d.mimiks, "Mimiks verteilt"], d.matches ? [d.matches, "Spiele mit Blitz-Daten"] : null, d.strafen ? [d.strafen, "Strafen gedreht"] : null].filter(Boolean).map(function (x, i) {
         return '<span style="animation-delay:' + (2 + i * 0.25).toFixed(2) + 's"><b data-n="' + x[0] + '">0</b>' + x[1] + "</span>";
@@ -8610,7 +8722,7 @@ html.locked, html.locked body { overflow: hidden; }
     if (!rs.length) return;
     var data = finaleData(rs, x.who, no, "s" + no);
     var names = x.names.length ? x.names : x.who.map(playerName);
-    openFinale(data, function () { openReveal(names, data.record ? "10 Mimiks in nur " + data.record + " Runden · Rangliste " + no : x.mimiks + " Mimiks in Rangliste " + no, []); });
+    openFinale(data, function () { openReveal(names, data.record ? "10 Mimiks in nur " + data.record + " Runden · Staffel " + no : x.mimiks + " Mimiks in Staffel " + no, []); });
   }
 
   /* ---------- Super-Mimik-Enthüllung ---------- */
@@ -8818,7 +8930,7 @@ html.locked, html.locked body { overflow: hidden; }
   function dataCopy() {
     return JSON.parse(JSON.stringify({ players: S.players, wheel: S.wheel, rounds: S.rounds, superDone: S.superDone, games: S.games,
       seasons: S.seasons, superWho: S.superWho, superNames: S.superNames, superSince: S.superSince,
-      matches: S.matches, roundMatches: S.roundMatches, riotProxy: S.riotProxy, tipps: S.tipps, strafen: S.strafen, duell: S.duell, stips: S.stips }));
+      matches: S.matches, roundMatches: S.roundMatches, riotProxy: S.riotProxy, tipps: S.tipps, strafen: S.strafen, duell: S.duell, stips: S.stips, superFin: S.superFin }));
   }
   function renderTestUI() {
     var on = !!S.test;
@@ -8851,7 +8963,7 @@ html.locked, html.locked body { overflow: hidden; }
     S.players = b.players; S.wheel = b.wheel; S.rounds = b.rounds; S.superDone = b.superDone; S.games = b.games;
     S.seasons = b.seasons; S.superWho = b.superWho; S.superNames = b.superNames; S.superSince = b.superSince;
     S.matches = b.matches; S.roundMatches = b.roundMatches; S.riotProxy = b.riotProxy; GL.state = {};
-    S.tipps = b.tipps || {}; S.strafen = b.strafen || []; S.duell = b.duell || null; S.stips = b.stips || {};
+    S.tipps = b.tipps || {}; S.strafen = b.strafen || []; S.duell = b.duell || null; S.stips = b.stips || {}; S.superFin = b.superFin || {};
     S.ending = false; S.endPick = []; S.flash = "";
     quietShame();
     var pend = TEST.pending; TEST.pending = {}; TEST.backup = null;
@@ -8907,7 +9019,7 @@ html.locked, html.locked body { overflow: hidden; }
       showRoast(fake, "Vorschau: so sieht's aus, wenn du ganz unten bist.");
     } else if (what === "end") {
       showView("rangliste"); S.rankView = "aktuell"; renderRanking();
-      if (!currentRounds().length || !seasonTop().top.length) { $("#es-warn").textContent = "Zum Testen braucht die Rangliste mindestens eine Runde mit Mimik."; return; }
+      if (!currentRounds().length || !seasonTop().top.length) { $("#es-warn").textContent = "Zum Testen braucht die Staffel mindestens eine Runde mit Mimik."; return; }
       openConfirm();
     }
   });
@@ -8957,7 +9069,7 @@ html.locked, html.locked body { overflow: hidden; }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 
   /* a tab that stays open for hours keeps old code: look for a newer version and offer (or do) a reload */
-  var BUILD = "2026-12-14a";
+  var BUILD = "2026-12-17a";
   (function () {
     if (!/github\.io$/.test(location.hostname) || !window.fetch) return;
     var bar = null, busy = false;
