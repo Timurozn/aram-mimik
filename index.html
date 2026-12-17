@@ -955,6 +955,12 @@ th[aria-sort="descending"] .sort-btn, th[aria-sort="ascending"] .sort-btn { colo
 .ck-del { flex: none; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--mute); font-size: 20px; line-height: 1; cursor: pointer; }
 .ck-del:hover { color: var(--blood); border-color: var(--blood); }
 .ck.extra .ck-label::after { content: "eigene"; margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ice); border: 1px solid rgba(10, 200, 185, .45); vertical-align: 2px; }
+.grz-block { margin-top: 22px; }
+.grz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 6px 10px; margin-top: 8px; }
+.grz-grid label { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 6px 10px; border: 1px solid var(--line); border-radius: 10px; font-weight: 600; min-width: 0; }
+.grz-grid label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grz-grid select { height: 36px; border: 1px solid var(--line); border-radius: 8px; background: var(--abyss); color: var(--ink); padding: 0 6px; font-size: 16px; flex: none; }
+.grz-grid label.low { border-color: rgba(229, 88, 95, .55); }
 .super-tools { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
 .sfin-row { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
 .sfin-row .eyebrow { margin: 0; }
@@ -1999,7 +2005,7 @@ html.locked, html.locked body { overflow: hidden; }
       <div class="panel end-season" id="end-season">
         <div>
           <h2>Staffel beenden</h2>
-          <p>Wer 10 Mimiks in den wenigsten Runden schafft, macht die Super-Mimik. Alle Runden wandern in die Bestenliste, danach startet die nächste Staffel bei null.</p>
+          <p>Wer seine Grenze in den wenigsten eigenen Runden erreicht, macht die Super-Mimik (<span class="grz-txt">Grenze: 10 Mimiks</span>). Alle Runden wandern in die Bestenliste, danach startet die nächste Staffel bei null.</p>
           <p class="warn" id="es-warn"></p>
         </div>
         <button class="btn danger" id="end-season-btn" type="button">Staffel beenden</button>
@@ -2048,6 +2054,11 @@ html.locked, html.locked body { overflow: hidden; }
           <div class="eyebrow">Riot-Verbindung</div>
           <form id="rp-form" autocomplete="off"><input id="rp-url" placeholder="https://…workers.dev" inputmode="url"><button class="btn ghost" type="submit">Speichern &amp; testen</button></form>
           <p class="note" id="rp-status" style="margin-top:8px"></p>
+          <div class="grz-block" id="grz-block">
+            <div class="eyebrow">Super-Mimik-Grenze pro Spieler</div>
+            <div class="grz-grid" id="grz-grid"></div>
+            <p class="note" style="margin-top:8px">Gilt ab Staffel 4: Wer seine Grenze in den wenigsten eigenen Runden erreicht, macht die Super-Mimik. Doppelt zählt ×2.</p>
+          </div>
           <div class="pw-block" id="pw-block" hidden>
             <div class="eyebrow">Passwort der Seite</div>
             <form id="pw-form" autocomplete="off"><input id="pw-new" type="text" autocomplete="new-password" autocapitalize="none" spellcheck="false" placeholder="Neues Passwort" aria-label="Neues Passwort"><button class="btn ghost" id="pw-save" type="submit">Ändern</button></form>
@@ -2463,7 +2474,7 @@ html.locked, html.locked body { overflow: hidden; }
   function lsBody() {
     return { players: S.players, wheel: S.wheel, rounds: S.rounds, superDone: S.superDone, games: S.games, doppelt: S.doppelt,
       seasons: S.seasons, superWho: S.superWho, superNames: S.superNames, superSince: S.superSince,
-      matches: S.matches, roundMatches: S.roundMatches, riotProxy: S.riotProxy, tipps: S.tipps, strafen: S.strafen, duell: S.duell, stips: S.stips, superFin: S.superFin };
+      matches: S.matches, roundMatches: S.roundMatches, riotProxy: S.riotProxy, tipps: S.tipps, strafen: S.strafen, duell: S.duell, stips: S.stips, superFin: S.superFin, superAt: S.superAt };
   }
   function live() { return S.mode === "db" && !S.test; }
   function lsSaveNow() {
@@ -2482,6 +2493,12 @@ html.locked, html.locked body { overflow: hidden; }
     }, 250);
   }
   function playerBody(p) { return { name: p.name, order: p.order, p: p.p.map(function (x) { return x || 0; }), avatar: p.avatar || "", dbl: !!p.dbl, riot: (p.riot || []).slice() }; }
+  function normGrz(o) {
+    var out = {};
+    if (!o || typeof o !== "object") return out;
+    Object.keys(o).forEach(function (k) { var v = Math.round(+o[k]); if (/^[\w-]+$/.test(k) && v >= 1 && v <= 30) out[k] = v; });
+    return out;
+  }
   function finBody() { return JSON.parse(JSON.stringify(S.superFin || {})); }
   function normFin(o) {
     var out = {};
@@ -2596,7 +2613,7 @@ html.locked, html.locked body { overflow: hidden; }
       superWho: strList(d.superWho), superNames: strList(d.superNames), superSince: String(d.superSince || ""),
       matches: (function () { var o = {}; if (d.matches && typeof d.matches === "object") Object.keys(d.matches).forEach(function (k) { o[k] = normMatch(d.matches[k], k); }); return o; })(),
       roundMatches: toArr(d.roundMatches).map(function (x) { return x ? String(x) : ""; }), riotProxy: String(d.riotProxy || ""), tipps: normTipps(d.tipps),
-      strafen: toArr(d.strafen).filter(Boolean).map(normStrafe), duell: normDuell(d.duell), stips: normStips(d.stips), superFin: normFin(d.superFin)
+      strafen: toArr(d.strafen).filter(Boolean).map(normStrafe), duell: normDuell(d.duell), stips: normStips(d.stips), superFin: normFin(d.superFin), superAt: normGrz(d.superAt)
     };
     return {
       players: DEFAULT_PLAYERS.map(function (n, i) { return { id: "p" + i, name: n, order: i, p: emptyP(), avatar: "" }; }),
@@ -2609,7 +2626,7 @@ html.locked, html.locked body { overflow: hidden; }
     S.players = d.players; S.wheel = d.wheel; S.rounds = d.rounds; S.superDone = d.superDone;
     S.games = d.games; S.doppelt = d.doppelt; S.seasons = d.seasons;
     S.superWho = d.superWho; S.superNames = d.superNames; S.superSince = d.superSince;
-    S.matches = d.matches || {}; S.roundMatches = d.roundMatches || []; S.riotProxy = d.riotProxy || ""; S.tipps = d.tipps || {}; S.strafen = d.strafen || []; S.duell = d.duell || null; S.stips = d.stips || {}; S.superFin = d.superFin || {};
+    S.matches = d.matches || {}; S.roundMatches = d.roundMatches || []; S.riotProxy = d.riotProxy || ""; S.tipps = d.tipps || {}; S.strafen = d.strafen || []; S.duell = d.duell || null; S.stips = d.stips || {}; S.superFin = d.superFin || {}; S.superAt = d.superAt || {};
   }
   function startLocal() {
     S.mode = "local";
@@ -2727,6 +2744,11 @@ html.locked, html.locked body { overflow: hidden; }
         S.superSince = String(data.since || "");
       }
       renderSuper();
+    }), fail);
+
+    DB.doc("super/grenzen").onSnapshot(guard("grenzen", function (snap) {
+      if (!dirty.has("super/grenzen")) S.superAt = normGrz(snap.exists ? snap.data() : {});
+      renderRanking(); renderSuper();
     }), fail);
 
     DB.doc("super/finale").onSnapshot(guard("finale", function (snap) {
@@ -2938,10 +2960,10 @@ html.locked, html.locked body { overflow: hidden; }
     }
   }
 
-  /* Finale der Super-Mimik pro Staffel: die Liste, die während Staffel N abgearbeitet wird, endet mit FIN_DEF[N] – oder dem, was ihr eintragt */
+  /* Finale der Super-Mimik pro Staffel: wer Staffel N verliert, endet mit FIN_DEF[N] – oder dem, was ihr eintragt */
   var FIN_DEF = { 1: "Flasche sitzen", 2: "Flasche sitzen", 3: "Handküssen", 4: "Surströmming" };
   if (!S.superFin) S.superFin = {};
-  function superNo() { return S.seasons.length + 1; }
+  function superNo() { return Math.max(1, S.seasons.length); }
   function superCfg(no) { return S.superFin["s" + (no || superNo())] || {}; }
   function superFinal(no) { var c = superCfg(no); return (typeof c.last === "string" ? c.last : FIN_DEF[no || superNo()] || "").trim(); }
   function superItems() {
@@ -3633,12 +3655,12 @@ html.locked, html.locked body { overflow: hidden; }
 
   function renderSuperWho() {
     var box = $("#super-who");
-    var key = S.superWho.join(",") + "|" + S.superNames.join(",") + "|" + S.superSince + "|" + S.players.length;
+    var key = S.superWho.join(",") + "|" + S.superNames.join(",") + "|" + S.superSince + "|" + S.players.length + "|" + grenzText();
     if (box.dataset.key === key) return;
     box.dataset.key = key;
     if (!S.superWho.length) {
       box.innerHTML = '<div class="sw-txt"><div class="eyebrow">Super-Mimik für</div><div class="sw-name muted">Noch offen</div>' +
-        '<div class="sw-since">Wird bestimmt, sobald im Reiter „Rangliste“ die Staffel beendet wird. Wer 10 Mimiks in den wenigsten Runden schafft, ist dran.</div></div>';
+        '<div class="sw-since">Wird bestimmt, sobald im Reiter „Rangliste“ die Staffel beendet wird. Wer seine Grenze in den wenigsten Runden erreicht, ist dran (' + esc(grenzText()) + ').</div></div>';
       return;
     }
     box.innerHTML = '<span class="av" aria-hidden="true"></span><div class="sw-txt"><div class="eyebrow">Super-Mimik für</div><div class="sw-name"></div><div class="sw-since"></div></div>' +
@@ -3807,7 +3829,7 @@ html.locked, html.locked body { overflow: hidden; }
     });
     var no = superNo(), fin = superFinal(no);
     $("#super-fin-sub").textContent = fin ? "Zum Schluss: " + fin + "." : "Das Finale ist für diese Staffel noch offen.";
-    $("#sfin-k").textContent = "Finale · Staffel " + no;
+    $("#sfin-k").textContent = "Finale der Super-Mimik aus Staffel " + no;
     var fl = $("#sfin-label");
     fl.textContent = fin || "noch offen – hier festlegen";
     fl.className = fin ? "" : "muted";
@@ -7276,8 +7298,47 @@ html.locked, html.locked body { overflow: hidden; }
     var d = new Date(iso);
     return isNaN(d) ? "" : d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
   }
-  /* Super-Mimik: wer 10 Mimiks in den wenigsten eigenen Runden schafft. Vorher gilt: meiste Mimiks. */
-  var SUPER_AT = 10;
+  function renderGrenzen() {
+    var grid = $("#grz-grid"); if (!grid) return;
+    var locked = S.readOnly || S.mode === "init";
+    var sig = S.players.map(function (p) { return p.id + p.name + superAt(p.id, 99); }).join("|") + (locked ? 1 : 0);
+    if (grid.dataset.sig === sig) return;
+    grid.dataset.sig = sig;
+    grid.innerHTML = S.players.map(function (p) {
+      var v = superAt(p.id, 99), opts = "";
+      for (var i = 3; i <= 15; i++) opts += '<option value="' + i + '"' + (i === v ? " selected" : "") + ">" + i + "</option>";
+      return '<label class="' + (v < SUPER_AT ? "low" : "") + '"><span>' + esc(p.name) + '</span><select data-pid="' + esc(p.id) + '"' + (locked ? " disabled" : "") + ' aria-label="Grenze für ' + esc(p.name) + '">' + opts + "</select></label>";
+    }).join("");
+  }
+  $("#grz-grid").addEventListener("change", function (e) {
+    var sel = e.target.closest("select[data-pid]"); if (!sel || S.readOnly) return;
+    S.superAt[sel.dataset.pid] = +sel.value;
+    S.players.forEach(function (p) { if (!S.superAt[p.id]) S.superAt[p.id] = superAt(p.id, 99); });
+    if (S.mode === "local") lsSaveSoon();
+    else if (live()) queueWrite("super/grenzen", function () { return JSON.parse(JSON.stringify(S.superAt)); }, 0);
+    renderRanking(); renderSuper();
+  });
+  /* Super-Mimik: wer seine Grenze in den wenigsten eigenen Runden erreicht. Vorher gilt: meiste Mimiks.
+     Ab Staffel 4 hat jeder seine eigene Grenze: Marci & Tugrap 6, Mergim & Timur 8, alle anderen 10 (in den Einstellungen änderbar). */
+  var SUPER_AT = 10, SUPER_RULE_FROM = 4;
+  var SUPER_AT_DEF = { p1: 6, p2: 6, p5: 8, p6: 8 };
+  if (!S.superAt) S.superAt = {};
+  function superAt(pid, no) {
+    if ((no || S.seasons.length + 1) < SUPER_RULE_FROM) return SUPER_AT;
+    var v = S.superAt[pid] || SUPER_AT_DEF[pid];
+    return v >= 1 && v <= 30 ? v : SUPER_AT;
+  }
+  function grenzText(no) {
+    var g = {};
+    S.players.forEach(function (p) { var v = superAt(p.id, no); (g[v] || (g[v] = [])).push(p.name); });
+    var keys = Object.keys(g).map(Number).sort(function (a, b) { return a - b; });
+    if (keys.length <= 1) return "Grenze: " + (keys[0] || SUPER_AT) + " Mimiks für alle";
+    return "Grenze: " + keys.map(function (k) { return joinNames(g[k]) + " " + k; }).join(" · ");
+  }
+  function goalTxt(ids, no) {
+    var a = ids.map(function (id) { return superAt(id, no); });
+    return a.length && a.every(function (v) { return v === a[0]; }) ? a[0] + " Mimiks" : "ihre Grenze";
+  }
   function seasonTop() {
     var agg = aggregate(currentRounds());
     var race = superRace(currentRounds());
@@ -7297,8 +7358,10 @@ html.locked, html.locked body { overflow: hidden; }
     return Math.min(1, s);
   }
   var RACE = { key: "", data: null };
-  function superRace(rounds) {
-    var key = rounds.map(function (r) { return r.id + ":" + r.mimik.join(",") + ":" + (r.dbl || []).join(","); }).join("|") + "|" + S.players.length;
+  function superRace(rounds, no) {
+    no = no || S.seasons.length + 1;
+    var key = rounds.map(function (r) { return r.id + ":" + r.mimik.join(",") + ":" + (r.dbl || []).join(","); }).join("|") + "|" + S.players.length +
+      "|" + no + "|" + S.players.map(function (p) { return superAt(p.id, no); }).join(",");
     if (RACE.key === key) return RACE.data;
     var m = {};
     rounds.slice().sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; }).forEach(function (r) {
@@ -7306,14 +7369,15 @@ html.locked, html.locked body { overflow: hidden; }
         var x = m[e.id] || (m[e.id] = { id: e.id, r: 0, mim: 0, hit: 0, at10: null });
         x.r++;
         if (r.mimik.indexOf(e.id) >= 0) { x.mim += isDbl(r, e.id) ? 2 : 1; x.hit++; }
-        if (x.at10 === null && x.mim >= SUPER_AT) x.at10 = x.r;
+        if (x.at10 === null && x.mim >= superAt(e.id, no)) x.at10 = x.r;
       });
     });
     var rows = S.players.map(function (p) { var x = m[p.id] || { id: p.id, r: 0, mim: 0, hit: 0, at10: null }; return Object.assign({ p: p }, x); }).filter(function (x) { return x.r > 0; });
     var reached = rows.filter(function (x) { return x.at10 !== null; });
     var record = reached.length ? Math.min.apply(null, reached.map(function (x) { return x.at10; })) : null;
     rows.forEach(function (x) {
-      x.need = Math.max(0, SUPER_AT - x.mim);
+      x.goal = superAt(x.p.id, no);
+      x.need = Math.max(0, x.goal - x.mim);
       x.p1 = (x.hit + 1) / (x.r + 5);                      /* eigenes Tempo, am Anfang Richtung 1 von 5 gezogen */
       x.proj = x.at10 !== null ? x.at10 : x.r + Math.ceil(x.need / x.p1);
       if (record !== null && x.at10 === null) {
@@ -7362,25 +7426,25 @@ html.locked, html.locked body { overflow: hidden; }
       else if (x.chance >= 0.02) hot.push(x);
       else if (x.mim > 0 || rec !== null) low.push(x);
     });
-    var h = '<div class="race-h"><h2>Rennen um die Super-Mimik</h2><small>Wer 10 Mimiks in den wenigsten Runden schafft, muss sie machen · Doppelt zählt ×2</small></div>';
+    var h = '<div class="race-h"><h2>Rennen um die Super-Mimik</h2><small>Wer seine Grenze in den wenigsten Runden erreicht, muss sie machen · ' + esc(grenzText()) + ' · Doppelt zählt ×2</small></div>';
     if (rec !== null) {
       var ln = lead.map(function (x) { return x.p.name; }).join(" & ");
-      h += '<div class="race-verdict">' + (lead.length > 1 ? "Gleichstand: <b>" + esc(ln) + "</b> haben 10 Mimiks nach " + rec + " Runden · das entscheidet ein Best of 5." :
-        "<b>" + esc(ln) + "</b> hat 10 Mimiks nach " + rec + " Runden" + (race.open ? " und ist gerade dran. Nur wer schneller ist, kann ihn noch ablösen." : " und ist sicher dran. Keiner kann ihn mehr unterbieten.")) + "</div>";
-    } else h += '<div class="race-verdict">Noch hat keiner 10 Mimiks. Die Chance zeigt, wer im eigenen Tempo am schnellsten hinkommt.</div>';
+      h += '<div class="race-verdict">' + (lead.length > 1 ? "Gleichstand: <b>" + esc(ln) + "</b> haben " + goalTxt(lead.map(function (x) { return x.p.id; })) + " nach " + rec + " Runden erreicht · das entscheidet ein Best of 5." :
+        "<b>" + esc(ln) + "</b> hat seine " + lead[0].goal + " Mimiks nach " + rec + " Runden" + (race.open ? " und ist gerade dran. Nur wer schneller an seine Grenze kommt, kann ihn noch ablösen." : " und ist sicher dran. Keiner kann ihn mehr unterbieten.")) + "</div>";
+    } else h += '<div class="race-verdict">Noch hat keiner seine Grenze erreicht. Die Chance zeigt, wer im eigenen Tempo am schnellsten hinkommt.</div>';
     function row(x, cls, txt) {
       return '<div class="race-row ' + cls + '"><span class="av" data-pid="' + esc(x.p.id) + '"></span><div class="nm"><b>' + esc(x.p.name) + "</b><small>" + txt + '</small></div>' +
-        '<div class="rb"><div class="race-bar"><i style="width:' + Math.min(100, Math.round(x.mim / SUPER_AT * 100)) + '%"></i></div><small>' + Math.min(x.mim, 99) + "/" + SUPER_AT + " Mimiks · " + x.r + " Runden</small></div>" +
+        '<div class="rb"><div class="race-bar"><i style="width:' + Math.min(100, Math.round(x.mim / x.goal * 100)) + '%"></i></div><small>' + Math.min(x.mim, 99) + "/" + x.goal + " Mimiks · " + x.r + " Runden</small></div>" +
         '<span class="race-pct">' + pctTxt(x.chance) + "</span></div>";
     }
-    lead.forEach(function (x) { h += row(x, "lead", "💩 macht sie gerade: 10 Mimiks schon nach " + x.at10 + " Runden"); });
+    lead.forEach(function (x) { h += row(x, "lead", "💩 macht sie gerade: " + x.goal + " Mimiks schon nach " + x.at10 + " Runden"); });
     hot.forEach(function (x) {
       var t = rec !== null
         ? "Kann " + esc(lead.map(function (l) { return l.p.name; }).join(" & ")) + " noch ablösen: braucht <b>" + x.need + (x.need === 1 ? " Mimik" : " Mimiks") + " in " + Math.max(0, x.left - 1) + (x.left - 1 === 1 ? " Runde" : " Runden") + "</b>" + (x.left > 0 ? " (in " + x.left + (x.left === 1 ? " Runde" : " Runden") + " = Gleichstand)" : "")
-        : "Im eigenen Tempo ca. nach " + x.proj + " Runden bei 10";
+        : "Im eigenen Tempo ca. nach " + x.proj + " Runden bei " + x.goal;
       h += row(x, "hot", t);
     });
-    if (low.length) h += '<div class="race-out">Praktisch raus: ' + low.map(function (x) { return "<b>" + esc(x.p.name) + "</b> (" + pctTxt(x.chance) + (rec !== null ? ", bräuchte " + x.need + " in " + Math.max(0, x.left) + " Runden" : "") + ")"; }).join(" · ") + "</div>";
+    if (low.length) h += '<div class="race-out">Praktisch raus: ' + low.map(function (x) { return "<b>" + esc(x.p.name) + "</b> (" + pctTxt(x.chance) + (rec !== null ? ", bräuchte " + x.need + " in " + Math.max(0, x.left) + (Math.max(0, x.left) === 1 ? " Runde" : " Runden") : "") + ")"; }).join(" · ") + "</div>";
     if (out.length) h += '<div class="race-out">Raus, schafft es nicht mehr unter ' + (rec + 1) + " Runden: " + out.map(function (x) { return esc(x.p.name); }).join(", ") + "</div>";
     if (box.dataset.h !== h) {
       box.dataset.h = h; box.innerHTML = h;
@@ -7946,8 +8010,8 @@ html.locked, html.locked body { overflow: hidden; }
         $("#r-top-s").textContent = pastS.mimiks + " Mimiks · " + pastS.runden + " Runden in der Staffel";
       } else if (!best) {
         var stp = seasonTop();
-        if (stp.runs) { $("#r-top").textContent = joinNames(stp.top); $("#r-top-s").textContent = "10 Mimiks nach " + stp.runs + " Runden" + (stp.race.open ? " · andere können noch unterbieten" : " · steht fest"); }
-        else if (maxM) $("#r-top-s").textContent = maxM + (maxM === 1 ? " Mimik" : " Mimiks") + " · noch keiner bei 10";
+        if (stp.runs) { $("#r-top").textContent = joinNames(stp.top); $("#r-top-s").textContent = goalTxt(stp.top.map(function (a) { return a.p.id; })).replace(/^ihre /, "") + " nach " + stp.runs + " Runden" + (stp.race.open ? " · andere können noch unterbieten" : " · steht fest"); }
+        else if (maxM) $("#r-top-s").textContent = maxM + (maxM === 1 ? " Mimik" : " Mimiks") + " · noch keiner an seiner Grenze";
       }
       if (best) {
         var maxS = Math.max.apply(null, rows.map(function (a) { return a.supers; }));
@@ -7978,7 +8042,9 @@ html.locked, html.locked body { overflow: hidden; }
     var locked = S.readOnly || S.mode === "init";
     $("#end-season-btn").disabled = locked || !cur.length || !t.top.length;
     $("#es-warn").textContent = !cur.length ? "Diese Staffel hat noch keine Runde." : !t.top.length ? "Noch hat niemand eine Mimik – es gibt nichts zu entscheiden." :
-      t.runs && t.race.open ? "Achtung: Noch nicht entschieden, es kann noch jemand schneller auf 10 kommen." : !t.runs ? "Noch hat keiner 10 Mimiks. Beendet ihr jetzt, macht sie wer die meisten Mimiks hat." : "";
+      t.runs && t.race.open ? "Achtung: Noch nicht entschieden, es kann noch jemand schneller an seine Grenze kommen." : !t.runs ? "Noch hat keiner seine Grenze erreicht. Beendet ihr jetzt, macht sie wer die meisten Mimiks hat." : "";
+    Array.prototype.forEach.call(document.querySelectorAll(".grz-txt"), function (el) { el.textContent = grenzText(); });
+    renderGrenzen();
     renderRace(best || !!past);
     if (!past && !best && S.duell) $("#es-warn").textContent = "Das Super-Mimik-Duell läuft (Best of 5). Weiter geht's mit dem Knopf rechts.";
     renderRecords(vr, rows, best);
@@ -8082,9 +8148,9 @@ html.locked, html.locked body { overflow: hidden; }
   function superPreview() {
     var t = seasonTop();
     if (!t.top.length) return "Noch hat niemand eine Mimik.";
-    if (t.top.length === 1) return "Die Super-Mimik macht dann " + t.top[0].p.name + (t.runs ? ": 10 Mimiks schon nach " + t.runs + " Runden." : " mit " + t.maxM + " Mimiks.");
+    if (t.top.length === 1) return "Die Super-Mimik macht dann " + t.top[0].p.name + (t.runs ? ": seine " + superAt(t.top[0].p.id) + " Mimiks schon nach " + t.runs + " Runden." : " mit " + t.maxM + " Mimiks.");
     var n = t.top.map(function (a) { return a.p.name; });
-    return (t.runs ? "Gleichstand: 10 Mimiks nach " + t.runs + " Runden bei " : "Gleichstand bei " + t.maxM + " Mimiks zwischen ") + n.slice(0, -1).join(", ") + " und " + n[n.length - 1] + " – das entscheidet ein Duell.";
+    return (t.runs ? "Gleichstand: " + goalTxt(t.top.map(function (a) { return a.p.id; })) + " nach " + t.runs + " Runden bei " : "Gleichstand bei " + t.maxM + " Mimiks zwischen ") + n.slice(0, -1).join(", ") + " und " + n[n.length - 1] + " – das entscheidet ein Duell.";
   }
   function renderConfirm() {
     var st = CF_STEPS[cfStep];
@@ -8147,7 +8213,7 @@ html.locked, html.locked body { overflow: hidden; }
     }
     if (t.top.length > 1) {
       openFight(t.top.map(function (a) { return a.p; }), {
-        kicker: t.runs ? "Gleichstand: 10 Mimiks nach " + t.runs + " Runden" : "Gleichstand bei " + t.maxM + " Mimiks",
+        kicker: t.runs ? "Gleichstand: " + goalTxt(t.top.map(function (a) { return a.p.id; })) + " nach " + t.runs + " Runden" : "Gleichstand bei " + t.maxM + " Mimiks",
         title: "Duell um die Super-Mimik",
         hint: "Spielt es aus. Wer verliert, macht die Super-Mimik. Den „Verloren“-Knopf zweimal antippen.",
         onLoser: function (ids) { finalizeSeason(ids, t.maxM, t.runs); }
@@ -8172,7 +8238,7 @@ html.locked, html.locked body { overflow: hidden; }
     renderRanking(); renderSuper();
     showView("super");
     try { if (location.hash !== "#super") location.hash = "super"; } catch (e) {}
-    var sub = runs ? "10 Mimiks in nur " + runs + " Runden · Staffel " + S.seasons.length : maxM + " Mimiks in Staffel " + S.seasons.length;
+    var sub = runs ? goalTxt(ids, S.seasons.length).replace(/^ihre Grenze$/, "Grenze erreicht") + " in nur " + runs + " Runden · Staffel " + S.seasons.length : maxM + " Mimiks in Staffel " + S.seasons.length;
     var tipL = stipLine(S.seasons.length);
     if (tipL) { sub += " · " + tipL; if (skipFinale) skipFinale += " · " + tipL; }
     if (skipFinale) { openReveal(names, skipFinale, []); return; }
@@ -8198,7 +8264,7 @@ html.locked, html.locked body { overflow: hidden; }
     var fs = funStats(rounds);
     var md = statData(statMatches(mrange)).filter(function (r) { return r.n > 0; }), mdBy = {};
     md.forEach(function (r) { mdBy[r.p.id] = r; });
-    var race = superRace(rounds), raceBy = {};
+    var race = superRace(rounds, no), raceBy = {};
     race.rows.forEach(function (x) { raceBy[x.p.id] = x; });
     function top(list, f) { var b = null; list.forEach(function (x) { var v = f(x); if (v !== null && v !== undefined && (b === null || v > b)) b = v; }); return b; }
     var R = {
@@ -8222,7 +8288,7 @@ html.locked, html.locked body { overflow: hidden; }
         if (m.fav && m.fav.n >= 2) add(m.fav.n >= 4 ? 48 : 28, null, m.fav.n + "×", champName(m.fav.c), "sein Lieblings-Champion");
       }
       if (!a.mimiks) add(92, 0, null, "Mimiks", "in " + a.runden + " Runden · weiße Weste", true);
-      else add(52, a.mimiks, null, a.mimiks === 1 ? "Mimik" : "Mimiks", "in " + a.runden + " Runden" + (rc && rc.at10 ? " · 10 schon nach " + rc.at10 : ""));
+      else add(52, a.mimiks, null, a.mimiks === 1 ? "Mimik" : "Mimiks", "in " + a.runden + " Runden" + (rc && rc.at10 ? " · " + rc.goal + " schon nach " + rc.at10 : ""));
       if (a.runden >= 3 && a.pct === R.pct) add(88, null, Math.round(a.pct * 100) + " %", "der möglichen Punkte", "bester Schnitt der Staffel", true);
       if (f.streak >= 2) add(66 + f.streak, f.streak, null, "Mimiks am Stück", "längste Pechsträhne");
       if (f.duelW) add(76, null, f.duelW + "×", "1 gegen 1 gewonnen", "eiskalt im Duell");
@@ -8684,7 +8750,7 @@ html.locked, html.locked body { overflow: hidden; }
     var d = S.duell; if (!d || B5.finishing) return;
     B5.finishing = true; setTimeout(function () { B5.finishing = false; }, 4000);
     var sc = b5Score(), loser = sc.a >= 3 ? d.b : d.a, winner = loser === d.a ? d.b : d.a;
-    var sub = "Best of 5 verloren · " + Math.max(sc.a, sc.b) + ":" + Math.min(sc.a, sc.b) + " gegen " + playerName(winner) + (d.runs ? " · Gleichstand bei 10 Mimiks nach " + d.runs + " Runden" : "");
+    var sub = "Best of 5 verloren · " + Math.max(sc.a, sc.b) + ":" + Math.min(sc.a, sc.b) + " gegen " + playerName(winner) + (d.runs ? " · Gleichstand: " + goalTxt([d.a, d.b]) + " nach " + d.runs + " Runden" : "");
     B5.open = false;
     FIN.onEnd = null; endFinale();
     if (S.test) { openReveal([playerName(loser)], sub + " · Vorschau im Testmodus", []); return; }
@@ -8722,7 +8788,7 @@ html.locked, html.locked body { overflow: hidden; }
     if (!rs.length) return;
     var data = finaleData(rs, x.who, no, "s" + no);
     var names = x.names.length ? x.names : x.who.map(playerName);
-    openFinale(data, function () { openReveal(names, data.record ? "10 Mimiks in nur " + data.record + " Runden · Staffel " + no : x.mimiks + " Mimiks in Staffel " + no, []); });
+    openFinale(data, function () { openReveal(names, data.record ? goalTxt(x.who, no).replace(/^ihre Grenze$/, "Grenze erreicht") + " in nur " + data.record + " Runden · Staffel " + no : x.mimiks + " Mimiks in Staffel " + no, []); });
   }
 
   /* ---------- Super-Mimik-Enthüllung ---------- */
@@ -8930,7 +8996,7 @@ html.locked, html.locked body { overflow: hidden; }
   function dataCopy() {
     return JSON.parse(JSON.stringify({ players: S.players, wheel: S.wheel, rounds: S.rounds, superDone: S.superDone, games: S.games,
       seasons: S.seasons, superWho: S.superWho, superNames: S.superNames, superSince: S.superSince,
-      matches: S.matches, roundMatches: S.roundMatches, riotProxy: S.riotProxy, tipps: S.tipps, strafen: S.strafen, duell: S.duell, stips: S.stips, superFin: S.superFin }));
+      matches: S.matches, roundMatches: S.roundMatches, riotProxy: S.riotProxy, tipps: S.tipps, strafen: S.strafen, duell: S.duell, stips: S.stips, superFin: S.superFin, superAt: S.superAt }));
   }
   function renderTestUI() {
     var on = !!S.test;
@@ -8963,7 +9029,7 @@ html.locked, html.locked body { overflow: hidden; }
     S.players = b.players; S.wheel = b.wheel; S.rounds = b.rounds; S.superDone = b.superDone; S.games = b.games;
     S.seasons = b.seasons; S.superWho = b.superWho; S.superNames = b.superNames; S.superSince = b.superSince;
     S.matches = b.matches; S.roundMatches = b.roundMatches; S.riotProxy = b.riotProxy; GL.state = {};
-    S.tipps = b.tipps || {}; S.strafen = b.strafen || []; S.duell = b.duell || null; S.stips = b.stips || {}; S.superFin = b.superFin || {};
+    S.tipps = b.tipps || {}; S.strafen = b.strafen || []; S.duell = b.duell || null; S.stips = b.stips || {}; S.superFin = b.superFin || {}; S.superAt = b.superAt || {};
     S.ending = false; S.endPick = []; S.flash = "";
     quietShame();
     var pend = TEST.pending; TEST.pending = {}; TEST.backup = null;
@@ -9069,7 +9135,7 @@ html.locked, html.locked body { overflow: hidden; }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 
   /* a tab that stays open for hours keeps old code: look for a newer version and offer (or do) a reload */
-  var BUILD = "2026-12-17a";
+  var BUILD = "2026-12-17b";
   (function () {
     if (!/github\.io$/.test(location.hostname) || !window.fetch) return;
     var bar = null, busy = false;
