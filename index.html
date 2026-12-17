@@ -7319,9 +7319,9 @@ html.locked, html.locked body { overflow: hidden; }
     renderRanking(); renderSuper();
   });
   /* Super-Mimik: wer seine Grenze in den wenigsten eigenen Runden erreicht. Vorher gilt: meiste Mimiks.
-     Ab Staffel 4 hat jeder seine eigene Grenze: Marci & Tugrap 6, Mergim & Timur 8, alle anderen 10 (in den Einstellungen änderbar). */
+     Ab Staffel 4 hat jeder seine eigene Grenze: Marci & Tugrap 6, Timur 8, alle anderen 10 (in den Einstellungen änderbar). */
   var SUPER_AT = 10, SUPER_RULE_FROM = 4;
-  var SUPER_AT_DEF = { p1: 6, p2: 6, p5: 8, p6: 8 };
+  var SUPER_AT_DEF = { p1: 6, p2: 6, p6: 8 };
   if (!S.superAt) S.superAt = {};
   function superAt(pid, no) {
     if ((no || S.seasons.length + 1) < SUPER_RULE_FROM) return SUPER_AT;
@@ -9135,7 +9135,7 @@ html.locked, html.locked body { overflow: hidden; }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 
   /* a tab that stays open for hours keeps old code: look for a newer version and offer (or do) a reload */
-  var BUILD = "2026-12-17b";
+  var BUILD = "2026-12-17c";
   (function () {
     if (!/github\.io$/.test(location.hostname) || !window.fetch) return;
     var bar = null, busy = false;
