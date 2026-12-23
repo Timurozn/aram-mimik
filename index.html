@@ -2238,7 +2238,7 @@ html.locked, html.locked body { overflow: hidden; }
     rot: 0, spinning: false, spinSegs: null, spinHistory: [],
     ending: false, endPick: [], sortKey: "pct", sortDir: -1, flash: "", superDone: [],
     games: BASE_GAMES, doppelt: false, seasons: [], superWho: [], superNames: [], superSince: "", rankView: "aktuell",
-    matches: {}, roundMatches: [], riotProxy: "", statSel: "", tipps: {}, strafen: [], spinner: "", spinnerSet: false, duell: null
+    matches: {}, roundMatches: [], riotProxy: "", statSel: "", tipps: {}, strafen: [], spinner: "", spinnerSet: false, spinnerFor: "", duell: null
   };
   var DB = null;
   var dirty = new Set();
@@ -2363,7 +2363,7 @@ html.locked, html.locked body { overflow: hidden; }
   }
   function normStrafe(x) {
     x = x || {};
-    return { id: String(x.id || uid()), at: String(x.at || ""), who: String(x.who || ""), name: String(x.name || ""), opt: String(x.opt || ""), label: String(x.label || "").slice(0, 60), ev: /^(doppelt|wahl|teufel)$/.test(String(x.ev || "")) ? String(x.ev) : "" };
+    return { id: String(x.id || uid()), at: String(x.at || ""), who: String(x.who || ""), name: String(x.name || ""), opt: String(x.opt || ""), label: String(x.label || "").slice(0, 60), ev: /^(doppelt|wahl|teufel)$/.test(String(x.ev || "")) ? String(x.ev) : "", runde: String(x.runde || "") };
   }
   function normStips(o) {
     var out = {};
@@ -2552,6 +2552,61 @@ html.locked, html.locked body { overflow: hidden; }
     if (S.mode === "local") lsSaveSoon();
     else if (live()) queueWrite("spieler/" + p.id, function () { return playerBody(p); }, delay);
   }
+  var WHEEL_BASE = null, WHEEL_OPS = [], WHEEL_T = null, WHEEL_BUSY = false;
+  /* changes the server has not confirmed yet survive a reload (at most 10 minutes) */
+  var WHEEL_KEY = "aram-mimik-rad-offen";
+  function keepOps() {
+    try { if (WHEEL_OPS.length) localStorage.setItem(WHEEL_KEY, JSON.stringify({ at: Date.now(), ops: WHEEL_OPS })); else localStorage.removeItem(WHEEL_KEY); } catch (e) {}
+  }
+  function loadOps() {
+    try {
+      var x = JSON.parse(localStorage.getItem(WHEEL_KEY) || "null");
+      if (x && Array.isArray(x.ops) && Date.now() - x.at < 6e5) WHEEL_OPS = x.ops.filter(function (o) { return o && o.t && o.id; });
+    } catch (e) {}
+  }
+  function applyWheelOps(items, ops) {
+    items = items.map(normOpt);
+    ops.forEach(function (op) {
+      if (op.t === "add") { if (!items.some(function (o) { return o.id === op.id; })) items.push(normOpt(op.o)); }
+      else if (op.t === "del") items = items.filter(function (o) { return o.id !== op.id; });
+      else items.forEach(function (o) { if (o.id === op.id) o[op.t] = op.v; });
+    });
+    return items;
+  }
+  function wheelOp(op, delay) {
+    if (S.mode === "local") { lsSaveSoon(); return; }
+    if (!live()) return;
+    WHEEL_OPS.push(op); keepOps();
+    clearTimeout(WHEEL_T);
+    if (delay) WHEEL_T = setTimeout(flushWheel, delay); else flushWheel();
+  }
+  function flushWheel() {
+    clearTimeout(WHEEL_T); WHEEL_T = null;
+    if (WHEEL_BUSY || !WHEEL_OPS.length || !DB) return;
+    var doc = DB.doc("rad/optionen"), batch = WHEEL_OPS.slice();
+    WHEEL_BUSY = true;
+    var job = doc.txn ? doc.txn(function (cur) {
+      if (cur === null || cur === undefined) return null;
+      var list = Array.isArray(cur.items) ? cur.items.filter(Boolean) : Object.keys(cur.items || {}).map(function (k) { return cur.items[k]; });
+      return { items: applyWheelOps(list, batch) };
+    }) : doc.set(wheelBody());
+    job.then(done, function (e) { onWriteError(e); done(); });
+    function done() {
+      WHEEL_BUSY = false;
+      WHEEL_OPS = WHEEL_OPS.filter(function (o) { return batch.indexOf(o) < 0; });
+      keepOps();
+      if (!S.test && WHEEL_BASE) { S.wheel = applyWheelOps(WHEEL_BASE, WHEEL_OPS); renderWheelPanel(); }
+      if (WHEEL_OPS.length && !WHEEL_T) flushWheel();
+    }
+  }
+  /* nothing waits in a timer when the page is closed or the phone is locked */
+  function flushAll() {
+    if (S.mode !== "db" || !DB) return;
+    flushWheel();
+    Object.keys(writers).forEach(function (p) { var w = writers[p]; if (w.t) { clearTimeout(w.t); w.t = null; flush(p); } });
+  }
+  window.addEventListener("pagehide", flushAll);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") flushAll(); });
   function persistWheel(delay) {
     if (S.mode === "local") lsSaveSoon();
     else if (live()) queueWrite("rad/optionen", wheelBody, delay);
@@ -2658,6 +2713,7 @@ html.locked, html.locked body { overflow: hidden; }
       return {
         set: function (body) { return fdb.ref(path).set(JSON.parse(JSON.stringify(body))); },
         delete: function () { return fdb.ref(path).remove(); },
+        txn: function (fn) { return fdb.ref(path).transaction(fn); },
         onSnapshot: function (next, onErr) {
           var ref = fdb.ref(path);
           var h = ref.on("value", function (snap) { next(wrap(snap.val(), snap.key)); }, err(onErr));
@@ -2713,6 +2769,7 @@ html.locked, html.locked body { overflow: hidden; }
   function startDb(db) {
     DB = db;
     S.mode = "db";
+    if (!S.readOnly) { loadOps(); if (WHEEL_OPS.length) setTimeout(flushWheel, 0); }
     setStatus(S.readOnly ? "readonly" : "loading");
     var got = { p: false, w: false, r: false };
     var timer = setTimeout(function () { if (!got.p || !got.w || !got.r) setStatus("slow"); }, 10000);
@@ -2815,13 +2872,15 @@ html.locked, html.locked body { overflow: hidden; }
     DB.doc("rad/optionen").onSnapshot(guard("optionen", function (snap) {
       if (!dirty.has("rad/optionen")) {
         var data = snap.exists ? (snap.data() || {}) : {};
-        S.wheel = Array.isArray(data.items) ? data.items.map(normOpt) : [];
+        WHEEL_BASE = Array.isArray(data.items) ? data.items.filter(Boolean).map(normOpt) : [];
+        S.wheel = applyWheelOps(WHEEL_BASE, WHEEL_OPS);
         /* Doppelt und 1 von 2 gibt es nur noch als Event: die alten Felder fliegen einmal aus der Liste */
         if (!WHEEL_CLEAN && live() && !S.readOnly) {
           WHEEL_CLEAN = true;
-          if (S.wheel.some(function (o) { return isEventLabel(o.label); })) {
+          var old = S.wheel.filter(function (o) { return isEventLabel(o.label); });
+          if (old.length) {
             S.wheel = S.wheel.filter(function (o) { return !isEventLabel(o.label); });
-            persistWheel(0);
+            old.forEach(function (o) { wheelOp({ t: "del", id: o.id }, 50); });
           }
         }
       }
@@ -3164,36 +3223,69 @@ html.locked, html.locked body { overflow: hidden; }
     for (var i = S.strafen.length - 1; i >= 0; i--) if (S.strafen[i].who === pid) return S.strafen[i];
     return null;
   }
-  function blockedOpt() {
-    if (!S.spinner) return null;
-    var ls = lastStrafe(S.spinner);
-    if (!ls) return null;
-    var o = S.wheel.filter(function (x) { return x.id === ls.opt; })[0] || S.wheel.filter(function (x) { return x.label.trim() === ls.label.trim(); })[0];
-    if (!o || o.count <= 0 || isEventLabel(o.label)) return null;
-    var others = S.wheel.some(function (x) { return x !== o && x.count > 0 && !isEventLabel(x.label); });
-    return others ? o : null;
+  function latestRound() {
+    var last = null;
+    S.rounds.forEach(function (r) { if (!last || r.at > last.at) last = r; });
+    return last;
+  }
+  /* the round a punishment belongs to: saved with it, older entries by time */
+  function strafeRound(x) {
+    if (x.runde) return x.runde;
+    var b = null;
+    S.rounds.forEach(function (r) { if (r.at < x.at && (!b || r.at > b.at)) b = r; });
+    return b ? b.id : "";
+  }
+  function optOfStrafe(x) {
+    return S.wheel.filter(function (o) { return o.id === x.opt; })[0] || S.wheel.filter(function (o) { return o.label.trim() === x.label.trim(); })[0] || null;
+  }
+  /* everything this player pulled last time is out: after a double or geblitzt round that is more than one Mimik */
+  function blockedOpts() {
+    var ls = S.spinner ? lastStrafe(S.spinner) : null;
+    if (!ls) return [];
+    var rid = strafeRound(ls);
+    function pick(list) {
+      var out = [];
+      list.forEach(function (x) { var o = optOfStrafe(x); if (o && o.count > 0 && !isEventLabel(o.label) && out.indexOf(o) < 0) out.push(o); });
+      return out;
+    }
+    function leaves(b) { return S.wheel.some(function (x) { return b.indexOf(x) < 0 && x.count > 0 && !isEventLabel(x.label); }); }
+    var all = pick(rid ? S.strafen.filter(function (x) { return x.who === S.spinner && strafeRound(x) === rid; }) : [ls]);
+    if (leaves(all)) return all;
+    var one = pick([ls]);
+    return leaves(one) ? one : [];
   }
   function curItems() {
-    var b = blockedOpt();
-    return S.wheel.map(function (o) { return o === b || isEventLabel(o.label) ? { id: o.id, label: o.label, count: 0 } : o; });
+    var b = blockedOpts();
+    return S.wheel.map(function (o) { return b.indexOf(o) >= 0 || isEventLabel(o.label) ? { id: o.id, label: o.label, count: 0 } : o; });
   }
   /* who still has to spin: the Mimik of the last round, as long as no punishment was saved for it */
   function dueSpinners() {
-    var last = S.rounds.slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; })[0];
+    var last = latestRound();
     if (!last) return {};
     var out = {};
     last.mimik.forEach(function (id) {
       var need = (isDbl(last, id) ? 2 : 1) * (last.blitz && last.mimik.length === 1 ? 2 : 1);
-      var done = S.strafen.filter(function (x) { return x.who === id && x.at > last.at; }).length;
+      var one = 0, two = 0;                                 /* the Doppelt event is one spin with two Mimiks */
+      S.strafen.forEach(function (x) { if (x.who === id && (x.runde ? x.runde === last.id : x.at > last.at)) { if (x.ev === "doppelt") two++; else one++; } });
+      var done = one + Math.ceil(two / 2);
       if (done < need) out[id] = need - done;
     });
     return out;
+  }
+  /* whoever has the Mimik is selected by itself. A name tapped by hand counts for one spin and never survives a new round */
+  function autoSpinner() {
+    if (S.spinning || EV.mode) return;
+    var last = latestRound(), lid = last ? last.id : "";
+    if (S.spinnerSet && S.spinnerFor !== lid) S.spinnerSet = false;
+    if (S.spinnerSet) return;
+    var ids = Object.keys(dueSpinners()).filter(function (id) { return S.players.some(function (p) { return p.id === id; }); });
+    if (ids.length && ids.indexOf(S.spinner) < 0) S.spinner = ids[0];
   }
   function renderWhoPick() {
     var box = $("#wp-chips");
     if (!box) return;
     var due = dueSpinners();
-    if (!S.spinnerSet) { var d0 = Object.keys(due)[0]; S.spinner = d0 && S.players.some(function (p) { return p.id === d0; }) ? d0 : ""; }
+    autoSpinner();
     if (S.spinner && !S.players.some(function (p) { return p.id === S.spinner; })) S.spinner = "";
     var locked = S.spinning || S.mode === "init" || !!EV.mode;
     var key = S.players.map(function (p) { return p.id + p.name + (p.avatar ? p.avatar.length : 0); }).join("|") + "|" + S.spinner + "|" + JSON.stringify(due) + "|" + (locked ? 1 : 0);
@@ -3214,25 +3306,26 @@ html.locked, html.locked body { overflow: hidden; }
       n.setAttribute("aria-pressed", !S.spinner ? "true" : "false");
       box.appendChild(n);
     }
-    var note = $("#wp-note"), blk = blockedOpt(), ls = S.spinner ? lastStrafe(S.spinner) : null;
+    var note = $("#wp-note"), blk = blockedOpts(), ls = S.spinner ? lastStrafe(S.spinner) : null;
     if (!S.spinner) note.textContent = "Ohne Namen wird nichts gespeichert.";
-    else if (blk) note.innerHTML = "Zuletzt bei " + esc(playerName(S.spinner)) + ": <b>" + esc(blk.label) + "</b> · diesmal nicht im Rad";
+    else if (blk.length) note.innerHTML = "Zuletzt bei " + esc(playerName(S.spinner)) + ": <b>" + blk.map(function (o) { return esc(o.label.trim()); }).join("</b> und <b>") + "</b> · diesmal nicht im Rad";
     else if (ls) note.innerHTML = "Zuletzt bei " + esc(playerName(S.spinner)) + ": <b>" + esc(ls.label) + "</b>";
     else note.textContent = playerName(S.spinner) + " hat noch keine gespeicherte Strafe.";
   }
   $("#wp-chips").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-pid]"); if (!b || b.disabled || S.spinning || EV.mode) return;
-    S.spinner = b.dataset.pid; S.spinnerSet = true;
+    S.spinner = b.dataset.pid; S.spinnerSet = true; S.spinnerFor = (latestRound() || { id: "" }).id;
     renderWheelPanel();
   });
   function addStrafe(pid, w, ev) {
-    var x = normStrafe({ id: "f" + Date.now().toString(36) + uid().slice(0, 4), at: new Date().toISOString(), who: pid, name: playerName(pid), opt: w.id, label: w.label, ev: ev || "" });
+    var x = normStrafe({ id: "f" + Date.now().toString(36) + uid().slice(0, 4), at: new Date().toISOString(), who: pid, name: playerName(pid), opt: w.id, label: w.label, ev: ev || "", runde: (latestRound() || { id: "" }).id });
     S.strafen.push(x);
+    S.spinnerSet = false;
     var body = { at: x.at, who: x.who, name: x.name, opt: x.opt, label: x.label };
     if (x.ev) body.ev = x.ev;
+    if (x.runde) body.runde = x.runde;
     if (S.mode === "local") lsSaveSoon();
     else if (live()) DB.doc("super/strafen/" + x.id).set(body).catch(onWriteError);
-    S.spinnerSet = true;
     renderStrafen();
   }
   function dropStrafe(id) {
@@ -3319,7 +3412,7 @@ html.locked, html.locked body { overflow: hidden; }
     Sound.whoosh(1);
     runSpin(MAIN, segs, function (w, odds, w2) {
       if (o.done) { o.done(w, odds, w2); return; }
-      if (who) addStrafe(who, w);
+      if (who) addStrafe(who, w); else S.spinnerSet = false;
       showVerdict(who ? whoName + " muss" : "Das Rad hat entschieden", w.label, odds);
       pushHistory(w.label);
       renderWheelPanel();
@@ -3371,9 +3464,10 @@ html.locked, html.locked body { overflow: hidden; }
   function distinctIds(segs) { var o = {}; segs.forEach(function (x) { o[x.id] = 1; }); return Object.keys(o).length; }
   /* Teufelsrad: every option that sits in the wheel exactly once, each equally likely */
   function teufelPool() {
-    var blk = blockedOpt(), pool = [];
+    var blk = blockedOpts().map(function (o) { return o.id; }), pool = [];
     S.wheel.forEach(function (o, i) { if (o.count === 1 && !isEventLabel(o.label) && o.label.trim()) pool.push({ id: o.id, label: o.label.trim(), ci: i }); });
-    if (blk && pool.length > 2) pool = pool.filter(function (x) { return x.id !== blk.id; });
+    var free = pool.filter(function (x) { return blk.indexOf(x.id) < 0; });
+    if (free.length >= 2) pool = free;
     return pool;
   }
   function teufelSegs() {
@@ -3426,6 +3520,7 @@ html.locked, html.locked body { overflow: hidden; }
     EV.mode = ""; EV.step = 0; EV.first = null; EV.phase = ""; EV.pick = null; EV.segs = null; S.dual = false;
     if (wasHell || document.documentElement.classList.contains("hell")) hellOff();
     if (!$("#ev").hidden) evHide();
+    if (!EV.who) S.spinnerSet = false;
     renderWheelPanel();
   }
   function evStart(kind) {
@@ -5112,7 +5207,8 @@ html.locked, html.locked body { overflow: hidden; }
 
   function renderWheelPanel() {
     var list = $("#opt-list");
-    var items = curItems(), segs = computeSegs(items), total = segs.length, blk = blockedOpt();
+    autoSpinner();                                          /* first, so the wheel leaves out the right player's last Mimiks */
+    var items = curItems(), segs = computeSegs(items), total = segs.length, blk = blockedOpts();
     var locked = S.readOnly || S.spinning || S.mode === "init" || !!EV.mode;
     renderWhoPick();
     $("#seg-total").textContent = total;
@@ -5132,7 +5228,7 @@ html.locked, html.locked body { overflow: hidden; }
       var isE = isEventLabel(o.label);
       row.classList.toggle("off", o.count === 0 || isE);
       row.querySelector(".sw").style.background = SEG[i % SEG.length].bg;
-      var isB = blk && blk.id === o.id;
+      var isB = blk.indexOf(o) >= 0;
       row.classList.toggle("blocked", !!isB);
       row.querySelector(".pct").textContent = isB ? "gesperrt" : isE ? "Event" : total && o.count ? Math.round(o.count / total * 100) + " %" : "–";
       row.querySelector(".pct").title = isB ? "Hat " + playerName(S.spinner) + " zuletzt gemacht" : "";
@@ -5164,7 +5260,7 @@ html.locked, html.locked body { overflow: hidden; }
     if (act === "inc") o.count = clampCount(o.count + 1);
     else if (act === "dec") o.count = clampCount(o.count - 1);
     else if (act === "del") S.wheel = S.wheel.filter(function (x) { return x !== o; });
-    persistWheel();
+    wheelOp(act === "del" ? { t: "del", id: o.id } : { t: "count", id: o.id, v: o.count });
     renderWheelPanel();
   });
   $("#opt-list").addEventListener("input", function (e) {
@@ -5172,23 +5268,24 @@ html.locked, html.locked body { overflow: hidden; }
     if (!o) return;
     if (e.target.classList.contains("opt-label")) {
       o.label = e.target.value.slice(0, 40);
-      persistWheel(600);
+      wheelOp({ t: "label", id: o.id, v: o.label }, 600);
       draw();
       renderSuper();
     } else if (e.target.classList.contains("opt-count")) {
       if (e.target.value === "") return;
       o.count = clampCount(e.target.value);
-      persistWheel();
+      wheelOp({ t: "count", id: o.id, v: o.count });
       renderWheelPanel();
     }
   });
   $("#opt-list").addEventListener("change", function (e) {
+    if (e.target.classList.contains("opt-label")) flushWheel();
     if (e.target.classList.contains("opt-count")) { var o = findOpt(e.target); if (o) e.target.value = o.count; }
   });
   $("#opt-add").addEventListener("click", function () {
     var o = { id: uid(), label: "Bestrafung " + (S.wheel.length + 1), count: 1 };
     S.wheel.push(o);
-    persistWheel();
+    wheelOp({ t: "add", id: o.id, o: { id: o.id, label: o.label, count: o.count } });
     renderWheelPanel();
     var inp = document.getElementById("opt-l-" + o.id);
     if (inp) { inp.focus(); inp.select(); }
@@ -9135,7 +9232,7 @@ html.locked, html.locked body { overflow: hidden; }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 
   /* a tab that stays open for hours keeps old code: look for a newer version and offer (or do) a reload */
-  var BUILD = "2026-12-17c";
+  var BUILD = "2026-12-23a";
   (function () {
     if (!/github\.io$/.test(location.hostname) || !window.fetch) return;
     var bar = null, busy = false;
@@ -9145,7 +9242,7 @@ html.locked, html.locked body { overflow: hidden; }
         busy = false;
         var m = /var BUILD = "([^"]+)"/.exec(t || "");
         if (!m || m[1] === BUILD) return;
-        if (document.hidden && !S.test && !S.spinning) { location.reload(); return; }
+        if (document.hidden && !S.test && !S.spinning && !EV.mode) { location.reload(); return; }
         if (bar) return;
         bar = document.createElement("div");
         bar.className = "upd-bar";
